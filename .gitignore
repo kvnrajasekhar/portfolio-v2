@@ -23,3 +23,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+/dev_docs
+Dev_Tasklog.md 
+TASK_LOG.md
