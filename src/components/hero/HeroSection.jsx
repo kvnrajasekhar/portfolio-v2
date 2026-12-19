@@ -1,293 +1,174 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { FiMapPin, FiLayers } from "react-icons/fi";
-import { useTheme } from "../../context/ThemeContext";
-import GlowingName from "./GlowingName";
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { motion as Motion, useReducedMotion } from 'framer-motion';
+import { useTheme } from '../../context/ThemeContext';
+import { PILLARS, HERO_TIMING, getHeroFrame } from './heroTimeline';
+import './identity.css';
 
-const HeroSection = () => {
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const move = (e) => {
-      setMouse({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
-  }, []);
-
+const IdentityCanvas = lazy(() => import('./IdentityCanvas'));
+class SceneBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFailure(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+function introSeen() {
+  try { return sessionStorage.getItem('heroIntroPlayed') === 'true'; }
+  catch { return false; }
+}
+export default function HeroSection() {
   const { theme } = useTheme();
-  const isDark = theme === "dark";
-
+  const reduced = useReducedMotion();
+  const [mode, setMode] = useState(() => introSeen() || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'settled' : 'intro');
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [active, setActive] = useState(null);
+  const root = useRef(null);
+  const timeline = useRef({ time: 0, reduced: false, pointer: [0, 0] });
+  const modeRef = useRef(mode);
+  const settle = useCallback(() => {
+    modeRef.current = 'settled';
+    timeline.current.time = HERO_TIMING.end;
+    setMode('settled'); setSelected(null); setActive(null);
+    try { sessionStorage.setItem('heroIntroPlayed', 'true'); } catch { /* Storage can be disabled. */ }
+  }, []);
+  const fail = useCallback(() => { setFailed(true); settle(); }, [settle]);
+  useEffect(() => {
+    timeline.current.reduced = reduced;
+    if (reduced) {
+      const id = requestAnimationFrame(settle);
+      return () => cancelAnimationFrame(id);
+    }
+  }, [reduced, settle]);
+  useEffect(() => {
+    if (mode === 'settled' || ready) return;
+    let timer;
+    const watch = () => {
+      clearTimeout(timer);
+      if (!document.hidden) timer = setTimeout(fail, 30000);
+    };
+    watch();
+    document.addEventListener('visibilitychange', watch);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', watch); };
+  }, [ready, mode, fail]);
+  useEffect(() => {
+    if (!ready || mode === 'settled') return;
+    let frame; let previous;
+    const tick = (now) => {
+      const delta = previous === undefined ? 0 : (now - previous) / 1000;
+      previous = now;
+      if (!document.hidden) {
+        if (modeRef.current === 'intro' || modeRef.current === 'assembling') timeline.current.time += delta;
+        if (modeRef.current === 'exploding') {
+          timeline.current.time = Math.max(HERO_TIMING.hold, timeline.current.time - delta * 3.2);
+          if (timeline.current.time <= HERO_TIMING.hold) { modeRef.current = 'exploded'; setMode('exploded'); }
+        }
+      }
+      const t = timeline.current.time; const f = getHeroFrame(t);
+      if (root.current) {
+        root.current.style.setProperty('--developed', `${f.developed * 100}%`);
+        root.current.style.setProperty('--name-opacity', f.developed);
+        root.current.style.setProperty('--label-opacity', f.labels);
+        root.current.style.setProperty('--cast-opacity', f.cast);
+        root.current.dataset.phase = f.phase;
+      }
+      if (t >= HERO_TIMING.end) { settle(); return; }
+      if (timeline.current.reduced && modeRef.current === 'exploded') return;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    const visibility = () => { previous = undefined; };
+    document.addEventListener('visibilitychange', visibility);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', visibility); };
+  }, [mode, ready, settle]);
+  useEffect(() => {
+    const scroll = () => { if (window.scrollY > 80 && modeRef.current !== 'settled') settle(); };
+    window.addEventListener('scroll', scroll, { passive: true });
+    return () => window.removeEventListener('scroll', scroll);
+  }, [settle]);
+  const explode = () => {
+    if (failed) return;
+    setSelected(null);
+    timeline.current.time = reduced ? HERO_TIMING.hold : HERO_TIMING.sheen;
+    modeRef.current = reduced ? 'exploded' : 'exploding'; setMode(modeRef.current);
+  };
+  const assemble = () => {
+    if (reduced) { settle(); return; }
+    setSelected(null); timeline.current.time = HERO_TIMING.converge;
+    modeRef.current = 'assembling'; setMode('assembling');
+  };
+  const held = ['exploded', 'exploding'].includes(mode);
+  const select = (index) => { setSelected(index); setActive(index); };
   return (
-    <>
-      <style>{`
-        .hero-section {
-          height: 100vh;
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          align-items: center;
-          position: relative;
-          text-align: center;
-          overflow: hidden;
-        }
-        
-        /* Desktop */
-        @media (min-width: 1024px) {
-          .hero-section {
-            padding-top: 168px;
-          }
-        }
-        
-        /* Tablet */
-        @media (min-width: 768px) and (max-width: 1023px) {
-          .hero-section {
-            padding-top: 318px;
-          }
-        }
-        
-        /* Large Mobile */
-        @media (min-width: 641px) and (max-width: 767px) {
-          .hero-section {
-            padding-top: 542px;
-          }
-        }
-        
-        /* Medium Mobile (376px - 431px) */
-        @media (min-width: 376px) and (max-width: 431px) {
-          .hero-section {
-            padding-top: 250px;
-          }
-        }
-        
-        /* Small Mobile (≤376px) */
-        @media (max-width: 376px) {
-          .hero-section {
-            padding-top: 184px;
-          }
-        }
-        
-
-        /* Bottom Row */
-        .bottom-row {
-          position: absolute;
-          bottom: 48px;
-        }
-        
-        /* Desktop */
-        @media (min-width: 1024px) {
-          .bottom-row {
-            bottom: 68px;
-          }
-          .scroll-indicator{
-            bottom: 22px;
-          }
-        }
-        
-        /* Tablet */
-        @media (min-width: 768px) and (max-width: 1023px) {
-          .bottom-row {
-            bottom: 112px;
-          }
-          .scroll-indicator{
-            bottom: 62px;
-          }
-        }
-        
-        /* Large Mobile */
-        @media (min-width: 641px) and (max-width: 767px) {
-          .bottom-row {
-            bottom: 210px;
-          }
-          .scroll-indicator{
-            bottom: 82px;
-          }
-        }
-        
-        /* Medium Mobile (376px - 430px) */
-        @media (min-width: 376px) and (max-width: 431px) {
-          .bottom-row {
-            bottom: 192px;
-          }
-          .scroll-indicator{
-            bottom: 151px;
-          }
-        }
-        
-        /* Small Mobile (≤376px) */
-        @media (max-width: 376px) {
-          .bottom-row {
-            bottom: 90px;
-          }
-          .scroll-indicator{
-            bottom: 28px;
-          }
-        }
-        
-        /* Scroll Indicator */
-        .scroll-indicator {
-          position: absolute;
-        }
-        
-        /* Desktop */
-        @media (min-width: 1024px) {
-          .scroll-indicator {
-            bottom: 22px;
-          }
-        }
-        
-        @keyframes mouse-scroll {
-          0%   { transform: translateY(0); opacity: 0.2; }
-          20%  { opacity: 1; }
-          80%  { opacity: 1; }
-          100% { transform: translateY(18px); opacity: 0; }
-        }
-        
-        .mouse-wheel-animation {
-          animation: mouse-scroll 2s cubic-bezier(0.19, 1, 0.22, 1) infinite;
-        }
-        
-      `}</style>
-      <section className="hero-section">
-
-        {/* Cursor Glow
-        <div
-          className="pointer-events-none fixed w-[500px] h-[500px] rounded-full blur-3xl opacity-20 bg-[#fbe3e8] dark:bg-[#5cbdb9]"
-          style={{
-            left: mouse.x - 250,
-            top: mouse.y - 250,
-          }}
-        /> */}
-
-        {/* Floating Background */}
-        {/* <div className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-[#5cbdb9] dark:bg-[#fbe3e8] opacity-20 blur-[150px] rounded-full animate-pulse"></div>
-
-        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-[#fbe3e8] dark:bg-[#5cbdb9] opacity-20 blur-[150px] rounded-full animate-pulse"></div> */}
-
-        {/* MAIN CONTENT */}
-        <div className="flex flex-col items-center gap-6 z-10 center-section">
-
-          {/* Name */}
-          <GlowingName />
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            // font family is courier new
-            className="font-mono lg:text-[14px] md:text-[14px] text-[10px] tracking-[0.4em] text-gray-600 dark:text-gray-400"
-          >
-            Always chasing the next breakthrough
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
-            className="text-md lg:text-xl md:text-lg font-mono text-[#5cbdb9] dark:text-[#fbe3e8] max-w-2xl drop-shadow-[0_0_0.3px_rgba(0,0,0,1)] dark:drop-shadow-[0_0_0.3px_white]"
-          >
-            Learning, Building, Evolving.
-          </motion.p>
+    <section ref={root} className="identity-hero" data-theme={theme} data-mode={mode}
+      data-focus={active === 5} data-ready={ready} aria-labelledby="hero-name"
+      onKeyDown={(event) => { if (event.key === 'Escape' && held) assemble(); }}
+      onPointerMove={(event) => {
+        if (event.pointerType === 'touch' || reduced) return;
+        const box = root.current.getBoundingClientRect(); const x = (event.clientX - box.left) / box.width;
+        timeline.current.pointer = [(x - .5) * 2, ((event.clientY - box.top) / box.height - .5) * 2];
+        root.current.style.setProperty('--polish-x', `${x * 100}%`);
+      }} onPointerLeave={() => { timeline.current.pointer = [0, 0]; }}>
+      <div className="identity-grain" aria-hidden="true" />
+      <div className="identity-stage">
+        {(mode !== 'settled' || ready) && !failed && <div className="identity-canvas" aria-hidden="true">
+          <SceneBoundary onFailure={fail}><Suspense fallback={null}>
+            <IdentityCanvas timeline={timeline} isDark={theme === 'dark'} active={active}
+              held={held} running={mode !== 'settled'} onReady={() => setReady(true)} onFailure={fail} onSelect={select}
+              onHover={(index) => setActive(index ?? selected)} />
+          </Suspense></SceneBoundary>
+        </div>}
+        <div className="identity-labels" aria-hidden={!held} inert={!held ? true : undefined}>
+          <svg className="identity-leaders" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+            {PILLARS.map((p, i) => <g key={p.id} className={`leader leader-${i}`}>
+              <path d={`M ${p.side === 'left' ? 260 : 740},${p.row * 150 + 150} H ${p.side === 'left' ? 420 : 580}`} />
+              <circle cx={p.side === 'left' ? 420 : 580} cy={p.row * 150 + 150} r="2" />
+            </g>)}
+          </svg>
+          {PILLARS.map((p, i) => <button key={p.id} type="button" className={`identity-pillar pillar-${i}`}
+            style={{ '--row': p.row, '--spot-delay': `${i * .18}s` }} data-side={p.side}
+            aria-label={`${p.id} // ${p.label}`} aria-pressed={selected === i} onClick={() => select(i)}
+            onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(selected)}
+            onFocus={() => setActive(i)} onBlur={() => setActive(selected)}>
+            <span className="pillar-number">{p.id} //</span><span className="pillar-full-label">{p.label}</span>
+            <span className="pillar-short-label" aria-hidden="true">{p.short}</span>
+          </button>)}
         </div>
-
-        {/* Bottom Row */}
-        <div className="bottom-row w-full flex justify-between px-8 text-sm z-10">
-
-          <div className="flex flex-col items-center gap-1">
-            <FiMapPin className="text-[#5cbdb9]" />
-            <p className="font-semibold uppercase text-[10px] lg:text-[14px]">Hyderabad</p>
-            <p className="text-gray-400 uppercase text-[8px] lg:text-[12px]">
-              <span className="text-orange-400 font-bold">I</span>
-              <span className="text-orange-400 font-bold">N</span>
-              <span className="dark:text-white font-bold">D</span>
-              <span className="text-green-400 font-bold">I</span>
-              <span className="text-green-400 font-bold">A</span>
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center gap-1">
-            <FiLayers className="text-[#5cbdb9]" />
-            <p className="font-semibold uppercase text-[10px] lg:text-[14px]">Software Engineer</p>
-            <p className="text-black-400 dark:text-white uppercase text-[8px] lg:text-[12px]">
-              Full Stack Dev
-            </p>
-          </div>
-
+        <div className="identity-reticle" aria-hidden="true" />
+        <div className="identity-lockup">
+          <h1 id="hero-name" className="identity-name"><button type="button" onClick={explode}
+            disabled={mode !== 'settled' || failed} aria-label="Rajasekhar — explore my six personal pillars" aria-describedby="hero-replay-hint">
+            {[...'Rajasekhar'].map((letter, i) => <span className="identity-letter" key={i}>{letter}</span>)}<span className="identity-baseline" aria-hidden="true" />
+          </button></h1>
+          <div className="identity-specular" aria-hidden="true" />
+          <Motion.p className="identity-tagline" initial={false}
+            animate={{ opacity: mode === 'settled' ? 1 : 0, y: mode === 'settled' ? 0 : 8 }}
+            transition={{ duration: reduced ? .3 : .5 }}>Code, curiosity, and consistency — that’s me.</Motion.p>
+          <button id="hero-replay-hint" className="identity-replay-hint" type="button" onClick={explode}
+            disabled={mode !== 'settled' || failed} aria-hidden={mode !== 'settled' || failed}>
+            <span aria-hidden="true">↻</span>
+            <span className="replay-desktop">Click my name to replay the burst</span>
+            <span className="replay-mobile">Tap my name to replay the burst</span>
+          </button>
         </div>
-
-        {/* Scroll Indicator */}
-        <div className="scroll-indicator flex flex-col items-center gap-3">
-          {/* The Mouse Body */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.8 }}
-            className="mt-20 flex flex-col items-center"
-            style={{ position: "relative" }}
-          >
-            {/* The Wire */}
-            <div
-              style={{
-                width: 2,
-                height: 40,
-                background: `linear-gradient(to top, ${isDark ? "rgba(251,227,232,0.3)" : "rgba(42,158,154,0.4)"}, transparent)`,
-                marginBottom: -2
-              }}
-            />
-
-            {/* Mouse Body */}
-            <div
-              style={{
-                width: 26,
-                height: 44,
-                borderRadius: 14,
-                border: `3px solid ${isDark ? "rgba(251,227,232,0.3)" : "rgba(42,158,154,0.4)"}`,
-                position: "relative",
-                display: "flex",
-                justifyContent: "center",
-                paddingTop: 8,
-                overflow: "hidden"
-              }}
-            >
-              {/* CSS-Powered Scroll Wheel */}
-              <div
-                className="mouse-wheel-animation"
-                style={{
-                  width: 3,
-                  height: 8,
-                  borderRadius: 2,
-                  backgroundColor: isDark ? "#fbe3e8" : "#2a9e9a",
-                  boxShadow: isDark ? "0 0 10px #fbe3e8" : "none",
-                }}
-              />
-            </div>
-
-            {/* Status Text */}
-            <div
-              style={{
-                fontSize: 10,
-                fontWeight: 800,
-                letterSpacing: "0.2em",
-                textTransform: "uppercase",
-                color: isDark ? "#fbe3e8" : "#2a9e9a",
-                fontFamily: "'Courier New', monospace",
-                marginTop: 16,
-                display: "flex",
-                alignItems: "center",
-                gap: 6
-              }}
-            >
-              <span>Scroll</span>
-            </div>
-          </motion.div>
-
+        {held && active !== null && <div className="identity-note" role="status">
+          <span>{PILLARS[active].id} // {PILLARS[active].label}</span><p>{PILLARS[active].note}</p>
+        </div>}
+      </div>
+      <footer className="identity-rail">
+        <div className="identity-index" aria-label="Personal pillars">
+          {PILLARS.map((p, i) => <button key={p.id} type="button"
+            onPointerEnter={() => { setActive(i); root.current.style.setProperty('--echo', i === 4 ? 'var(--identity-amber)' : 'var(--identity-edge)'); }}
+            onPointerLeave={() => { setActive(selected); root.current.style.setProperty('--echo', 'transparent'); }}
+            onClick={() => { if (mode === 'settled') explode(); select(i); }}>{p.short}</button>)}
         </div>
-
-      </section>
-    </>
+        <button className="identity-scroll" type="button" aria-label="Scroll to the next section"
+          onClick={() => { settle(); window.scrollTo({ top: root.current.offsetTop + root.current.offsetHeight, behavior: reduced ? 'instant' : 'smooth' }); }}>
+          <span aria-hidden="true" />SCROLL</button>
+        <button className="identity-action" type="button" disabled={failed}
+          onClick={mode === 'settled' ? explode : held ? assemble : settle}>
+          {mode === 'settled' ? '↻ Explode View' : held ? 'Assemble' : 'Skip →'}</button>
+      </footer>
+    </section>
   );
-};
-
-export default HeroSection;
+}
