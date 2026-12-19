@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { motion, useInView } from "framer-motion";
+import { motion as Motion, useInView } from "framer-motion";
 import { LuArrowUp, LuExternalLink, LuGithub } from "react-icons/lu";
 import { useTheme } from "../../context/ThemeContext";
 import AtomicTransition from "../../components/transition/AtomicTransition";
@@ -8,6 +7,7 @@ import GitHubSnake from "./GitHubSnake";
 import GitHubStats from "./GitHubStats";
 import GitHubRedirect from "./GitHubRedirect";
 import ArchitectureDiagram from "./ArchitectureDiagram";
+import ArchitectureDialog from "./ArchitectureDialog";
 import { ProjectIcon } from "./ProjectIcons";
 import { PROJECTS } from "./projectsData";
 
@@ -51,7 +51,7 @@ function ProjectCard({ project, isDark, isHorizontal }) {
   };
 
   return (
-    <motion.article
+    <Motion.article
       ref={cardRef}
       initial={{ opacity: 0, y: 24 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -306,37 +306,25 @@ function ProjectCard({ project, isDark, isHorizontal }) {
               isDark={isDark}
             />
 
-            {mobileMode === "architecture" &&
-              typeof document !== "undefined" &&
-              createPortal(
-                <div
-                  className="fixed inset-0 z-50 flex items-center justify-center p-3"
-                  style={{
-                    backgroundColor: isDark
-                      ? "rgba(2, 6, 12, 0.9)"
-                      : "rgba(15, 23, 42, 0.6)",
-                    backdropFilter: "blur(8px)",
-                  }}
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label={`${project.name} vertical architecture view`}
-                >
-                  <div className="w-full max-w-lg">
-                    <ArchitectureDiagram
-                      project={project}
-                      orientation="vertical"
-                      isDark={isDark}
-                      initialExpanded
-                      onCloseExpanded={() => setMobileMode("preview")}
-                    />
-                  </div>
-                </div>,
-                document.body
-              )}
+            {mobileMode === "architecture" && (
+              <ArchitectureDialog
+                label={`${project.name} vertical architecture view`}
+                maxWidth="32rem"
+                onClose={() => setMobileMode("preview")}
+              >
+                <ArchitectureDiagram
+                  project={project}
+                  orientation="vertical"
+                  isDark={isDark}
+                  initialExpanded
+                  onCloseExpanded={() => setMobileMode("preview")}
+                />
+              </ArchitectureDialog>
+            )}
           </div>
         )}
       </div>
-    </motion.article>
+    </Motion.article>
   );
 }
 
@@ -349,7 +337,7 @@ function PageHeader({ isDark }) {
 
   return (
     <div ref={ref} style={{ marginTop: "clamp(32px,5vw,52px)", marginBottom: "clamp(28px,4vw,44px)" }}>
-      <motion.h1
+      <Motion.h1
         initial={{ opacity: 0, y: 16 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.5 }}
@@ -378,9 +366,9 @@ function PageHeader({ isDark }) {
         >
           Systems
         </span>
-      </motion.h1>
+      </Motion.h1>
 
-      <motion.p
+      <Motion.p
         initial={{ opacity: 0, y: 10 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.45, delay: 0.08 }}
@@ -394,7 +382,7 @@ function PageHeader({ isDark }) {
         }}
       >
         Production architectures, measured performance gains, and interactive live system flows.
-      </motion.p>
+      </Motion.p>
     </div>
   );
 }

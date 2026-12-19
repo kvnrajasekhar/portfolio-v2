@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   LuChevronDown,
   LuMaximize2,
@@ -12,8 +11,8 @@ import {
 } from "react-icons/lu";
 import { ProjectIcon } from "./ProjectIcons";
 
-const BOARD_H = { w: 1280, h: 660, padX: 115, padY: 64 };
-const BOARD_V = { w: 740, h: 1080, padX: 105, padY: 64 };
+import ArchitectureDialog from "./ArchitectureDialog";
+import { BOARD_H, BOARD_V, NODE_WIDTH, NODE_HEIGHT, getNodePositions } from "./diagramLayout";
 
 function buildCurvePath(ax, ay, bx, by, isHorizontal) {
   if (isHorizontal) {
@@ -62,30 +61,22 @@ function DiagramCanvas({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const nodePositions = useMemo(() => {
-    const map = {};
-    const innerW = board.w - board.padX * 2;
-    const innerH = board.h - board.padY * 2;
-
-    view.nodes.forEach((n) => {
-      const pctX = isHorizontal ? n.hx : n.vx;
-      const pctY = isHorizontal ? n.hy : n.vy;
-      const x = board.padX + (pctX / 100) * innerW;
-      const y = board.padY + (pctY / 100) * innerH;
-      map[n.id] = { ...n, x, y };
-    });
-    return map;
-  }, [view.nodes, isHorizontal, board]);
+  const nodePositions = useMemo(
+    () => getNodePositions(view.nodes, orientation),
+    [view.nodes, orientation]
+  );
+  const [hoveredNodeId, setHoveredNodeId] = useState(null);
+  const tracedNodeId = hoveredNodeId || activeNodeId;
 
   const connectedNodes = useMemo(() => {
-    if (!activeNodeId) return null;
-    const set = new Set([activeNodeId]);
+    if (!tracedNodeId) return null;
+    const set = new Set([tracedNodeId]);
     view.edges.forEach((e) => {
-      if (e.from === activeNodeId) set.add(e.to);
-      if (e.to === activeNodeId) set.add(e.from);
+      if (e.from === tracedNodeId) set.add(e.to);
+      if (e.to === tracedNodeId) set.add(e.from);
     });
     return set;
-  }, [activeNodeId, view.edges]);
+  }, [tracedNodeId, view.edges]);
 
   const handlePointerDown = (e) => {
     if (e.target.closest("button")) return;
@@ -128,18 +119,14 @@ function DiagramCanvas({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       onClick={(e) => {
         if (e.target === e.currentTarget) setActiveNodeId(null);
       }}
-      className="relative w-full overflow-auto select-none"
+      className="relative min-h-0 w-full overflow-auto select-none"
       style={{
-        height: isExpanded
-          ? isHorizontal
-            ? "min(72vh, 660px)"
-            : "min(74vh, 700px)"
-          : isHorizontal
-            ? 460
-            : 520,
+        height: isExpanded ? undefined : isHorizontal ? 460 : 520,
+        flex: isExpanded ? "1 1 0%" : undefined,
         backgroundColor: canvasBg,
         backgroundImage: `radial-gradient(${dotColor} 1px, transparent 1px)`,
         backgroundSize: "18px 18px",
@@ -152,6 +139,7 @@ function DiagramCanvas({
         style={{
           width: board.w * zoom,
           height: board.h * zoom,
+          overflow: "hidden",
           position: "relative",
           margin: "0 auto",
         }}
@@ -225,8 +213,8 @@ function DiagramCanvas({
               if (!a || !b) return null;
 
               const isEdgeActive =
-                activeNodeId && (edge.from === activeNodeId || edge.to === activeNodeId);
-              const isDimmed = Boolean(activeNodeId) && !isEdgeActive;
+                tracedNodeId && (edge.from === tracedNodeId || edge.to === tracedNodeId);
+              const isDimmed = Boolean(tracedNodeId) && !isEdgeActive;
               const pathId = `edge-${uid}-${idx}`;
               const { d } = buildCurvePath(a.x, a.y, b.x, b.y, isHorizontal);
               const edgeColor = isEdgeActive
@@ -275,10 +263,10 @@ function DiagramCanvas({
           </svg>
 
           {/* Active Edge Callout Labels */}
-          {activeNodeId &&
+          {tracedNodeId &&
             view.edges.map((edge, idx) => {
               if (!edge.label) return null;
-              if (edge.from !== activeNodeId && edge.to !== activeNodeId) return null;
+              if (edge.from !== tracedNodeId && edge.to !== tracedNodeId) return null;
               const a = nodePositions[edge.from];
               const b = nodePositions[edge.to];
               if (!a || !b) return null;
@@ -304,27 +292,27 @@ function DiagramCanvas({
           {/* Node Cards */}
           {view.nodes.map((node) => {
             const pos = nodePositions[node.id];
-            const isSelected = activeNodeId === node.id;
+            const isSelected = tracedNodeId === node.id;
             const isConnected = connectedNodes ? connectedNodes.has(node.id) : true;
 
             return (
               <button
                 key={node.id}
                 type="button"
-                onMouseEnter={() => setActiveNodeId(node.id)}
-                onMouseLeave={() => setActiveNodeId(null)}
-                onFocus={() => setActiveNodeId(node.id)}
-                onBlur={() => setActiveNodeId(null)}
+                onMouseEnter={() => setHoveredNodeId(node.id)}
+                onMouseLeave={() => setHoveredNodeId(null)}
+                onFocus={() => setHoveredNodeId(node.id)}
+                onBlur={() => setHoveredNodeId(null)}
                 onClick={() =>
                   setActiveNodeId((prev) => (prev === node.id ? null : node.id))
                 }
-                aria-pressed={isSelected}
+                aria-pressed={activeNodeId === node.id}
                 className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-xl px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   left: pos.x,
                   top: pos.y,
-                  minWidth: 152,
-                  maxWidth: 196,
+                  width: NODE_WIDTH,
+                  minHeight: NODE_HEIGHT,
                   backgroundColor: cardBg,
                   border: `1px solid ${isSelected ? project.accent : cardBorder}`,
                   boxShadow: isSelected
@@ -393,53 +381,53 @@ export default function ArchitectureDiagram({
     orientation === "horizontal" ? 0.78 : 0.62
   );
   const menuRef = useRef(null);
+  const expandedMenuRef = useRef(null);
   const viewportRef = useRef(null);
+  const expandedViewportRef = useRef(null);
 
   const currentView =
     project.architectureViews.find((v) => v.id === selectedViewId) ||
     project.architectureViews[0];
 
   const fitToViewport = () => {
-    const el = viewportRef.current;
+    const el = isExpanded ? expandedViewportRef.current : viewportRef.current;
     const board = orientation === "horizontal" ? BOARD_H : BOARD_V;
-    if (!el) {
-      setZoom(orientation === "horizontal" ? 0.75 : 0.58);
-      return;
-    }
+    if (!el) return;
     const fitW = (el.clientWidth - 12) / board.w;
     const fitH = (el.clientHeight - 12) / board.h;
-    const next = Math.max(0.45, Math.min(1.15, Number(Math.min(fitW, fitH).toFixed(2))));
+    const next = Math.max(0.01, Math.min(1.15, Math.floor(Math.min(fitW, fitH) * 100) / 100));
     setZoom(next);
     el.scrollTo({ left: 0, top: 0, behavior: "smooth" });
   };
 
   useEffect(() => {
-    const timer = setTimeout(fitToViewport, 60);
-    return () => clearTimeout(timer);
+    const el = isExpanded ? expandedViewportRef.current : viewportRef.current;
+    if (!el) return;
+    let lastWidth = 0;
+    let lastHeight = 0;
+    const observer = new ResizeObserver(() => {
+      const { width, height } = el.getBoundingClientRect();
+      if (Math.abs(width - lastWidth) < 1 && Math.abs(height - lastHeight) < 1) return;
+      lastWidth = width;
+      lastHeight = height;
+      fitToViewport();
+    });
+    // Scrollbars from manual zoom must not trigger another fit.
+    observer.observe(el, { box: "border-box" });
+    return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orientation, selectedViewId, isExpanded]);
 
   useEffect(() => {
     const onDocClick = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
+      const menu = isExpanded ? expandedMenuRef.current : menuRef.current;
+      if (menu && !menu.contains(e.target)) {
         setMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
-  }, []);
-
-  useEffect(() => {
-    if (!isExpanded) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        setIsExpanded(false);
-        onCloseExpanded?.();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isExpanded, onCloseExpanded]);
+  }, [isExpanded]);
 
   const panelBg = isDark ? "rgba(11, 16, 24, 0.92)" : "#ffffff";
   const panelBorder = isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(15, 23, 42, 0.12)";
@@ -451,6 +439,7 @@ export default function ArchitectureDiagram({
     <div
       className="flex flex-col overflow-hidden rounded-2xl"
       style={{
+        height: expandedMode ? "min(850px, calc(100dvh - 24px))" : undefined,
         backgroundColor: panelBg,
         border: `1px solid ${panelBorder}`,
         boxShadow: isDark
@@ -460,7 +449,7 @@ export default function ArchitectureDiagram({
     >
       {/* Top Toolbar */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4"
+        className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4"
         style={{
           borderBottom: `1px solid ${panelBorder}`,
           fontFamily: "system-ui, -apple-system, sans-serif",
@@ -499,7 +488,7 @@ export default function ArchitectureDiagram({
           >
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.max(0.45, Number((z - 0.12).toFixed(2))))}
+              onClick={() => setZoom((z) => Math.min(z, Math.max(0.1, Number((z - 0.12).toFixed(2)))))}
               title="Zoom out"
               aria-label="Zoom out"
               className="flex h-7 w-7 items-center justify-center rounded-l-lg focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -548,7 +537,7 @@ export default function ArchitectureDiagram({
 
           {/* Views Dropdown */}
           {project.architectureViews.length > 1 && (
-            <div className="relative" ref={menuRef}>
+            <div className="relative" ref={expandedMode ? expandedMenuRef : menuRef}>
               <button
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
@@ -567,7 +556,7 @@ export default function ArchitectureDiagram({
 
               <AnimatePresence>
                 {menuOpen && (
-                  <motion.div
+                  <Motion.div
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
@@ -607,7 +596,7 @@ export default function ArchitectureDiagram({
                         </button>
                       );
                     })}
-                  </motion.div>
+                  </Motion.div>
                 )}
               </AnimatePresence>
             </div>
@@ -666,12 +655,12 @@ export default function ArchitectureDiagram({
         setActiveNodeId={setActiveNodeId}
         isExpanded={expandedMode}
         zoom={zoom}
-        viewportRef={viewportRef}
+        viewportRef={expandedMode ? expandedViewportRef : viewportRef}
       />
 
       {/* Footer Legend */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11px]"
+        className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11px]"
         style={{
           borderTop: `1px solid ${panelBorder}`,
           color: mutedText,
@@ -703,29 +692,14 @@ export default function ArchitectureDiagram({
   return (
     <>
       {renderPanel(false)}
-
-      {isExpanded &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
-            style={{
-              backgroundColor: isDark
-                ? "rgba(2, 6, 12, 0.86)"
-                : "rgba(15, 23, 42, 0.55)",
-              backdropFilter: "blur(8px)",
-            }}
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setIsExpanded(false);
-            }}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${project.name} architecture diagram`}
-          >
-            <div className="w-full max-w-6xl">{renderPanel(true)}</div>
-          </div>,
-          document.body
-        )}
+      {isExpanded && (
+        <ArchitectureDialog
+          label={`${project.name} architecture diagram`}
+          onClose={() => setIsExpanded(false)}
+        >
+          {renderPanel(true)}
+        </ArchitectureDialog>
+      )}
     </>
   );
 }
