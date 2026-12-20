@@ -1,0 +1,397 @@
+/* Hallmark · component: About · theme: existing portfolio · signature: glass card zoom · v2.0.0 */
+/* Critique: preserve the portfolio system; match the requested curved mobile card flow. */
+:root {
+  --about-mask: #000;
+  --about-card-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.12), 0 24px 60px rgba(0,0,0,.48);
+  --about-card-shadow-light: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(10,18,18,.08), 0 20px 50px rgba(10,18,18,.12);
+  --about-mask-face: #fff;
+  --about-card-rim: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(92, 189, 185, 0.78) 18%,
+    rgba(251, 227, 232, 0.65) 36%,
+    rgba(255, 255, 255, 0.18) 52%,
+    rgba(247, 196, 160, 0.72) 72%,
+    rgba(201, 184, 245, 0.8) 88%,
+    rgba(255, 255, 255, 0.85) 100%
+  );
+  --about-card-sheen: linear-gradient(
+    126deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.13) 34%,
+    rgba(255, 255, 255, 0.03) 41%,
+    transparent 49%,
+    rgba(255, 255, 255, 0.16) 58%,
+    rgba(255, 255, 255, 0.04) 64%,
+    transparent 74%
+  );
+  --about-card-sheen-light: linear-gradient(
+    126deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.42) 34%,
+    rgba(255, 255, 255, 0.12) 41%,
+    transparent 49%,
+    rgba(255, 255, 255, 0.48) 58%,
+    rgba(255, 255, 255, 0.14) 64%,
+    transparent 74%
+  );
+}
+
+:root {
+  --about-bg: #000000;
+  --about-ink: #ffffff;
+  --about-ink-soft: rgba(255, 255, 255, 0.84);
+  --about-ink-muted: rgba(255, 255, 255, 0.52);
+  --about-glass-bg: rgba(8, 10, 14, 0.36);
+  --about-glass-bg-hover: rgba(14, 18, 26, 0.48);
+  --about-glass-border: rgba(255, 255, 255, 0.24);
+  --about-leader: rgba(255, 255, 255, 0.48);
+  --about-accent: #5cbdb9;
+  --about-accent-2: #fbe3e8;
+  --about-accent-3: #f7c4a0;
+  --about-accent-4: #c9b8f5;
+  --about-vignette: radial-gradient(circle at 55% 45%, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.88) 78%, #000000 100%);
+  --about-font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --about-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+
+}
+
+.about-root {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  background-color: var(--about-bg);
+  color: var(--about-ink);
+  font-family: var(--about-font-display);
+}
+
+[data-theme="light"] {
+  --about-bg: #f4f5f7;
+  --about-ink: #0a1212;
+  --about-ink-soft: rgba(10, 18, 18, 0.82);
+  --about-ink-muted: rgba(10, 18, 18, 0.56);
+  --about-glass-bg: rgba(255, 255, 255, 0.46);
+  --about-glass-bg-hover: rgba(255, 255, 255, 0.62);
+  --about-glass-border: rgba(10, 18, 18, 0.16);
+  --about-leader: rgba(10, 18, 18, 0.42);
+  --about-accent: #2a9e9a;
+  --about-accent-2: #c04070;
+  --about-accent-3: #c07030;
+  --about-accent-4: #6040c0;
+  --about-vignette: radial-gradient(circle at 55% 45%, rgba(244, 245, 247, 0.55) 0%, rgba(244, 245, 247, 0.9) 78%, #f4f5f7 100%);
+}
+
+.about-mono {
+  font-family: var(--about-font-mono);
+}
+
+.about-display {
+  font-family: var(--about-font-display);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Prismatic beveled glass slab (matches forged.build reference cards) */
+.glass-prism-card {
+  position: relative;
+  border-radius: 14px;
+  background: var(--about-glass-bg);
+  border: 1px solid var(--about-glass-border);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  box-shadow: var(--about-card-shadow);
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease;
+}
+
+.about-carousel-card {
+  position: absolute;
+  width: min(80vw, 272px);
+}
+
+@media (min-width: 768px) {
+  .about-carousel-card {
+    width: 268px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-carousel-card {
+    width: 304px;
+  }
+}
+
+.about-root[data-theme="light"] .glass-prism-card {
+  box-shadow: var(--about-card-shadow-light);
+}
+
+/* Iridescent chromatic bevel edge rim */
+.glass-prism-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--about-card-rim);
+  -webkit-mask:
+    linear-gradient(var(--about-mask-face) 0 0) content-box,
+    linear-gradient(var(--about-mask-face) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Diagonal soft white specular light streaks across glass face */
+.glass-prism-card::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: var(--about-card-sheen);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.about-root[data-theme="light"] .glass-prism-card::after {
+  background: var(--about-card-sheen-light);
+}
+
+.glass-prism-interactive:hover {
+  transform: translateY(-2px);
+  background: var(--about-glass-bg-hover);
+}
+
+.glass-prism-interactive:hover .glass-media-img {
+  transform: scale(1.03);
+}
+
+.glass-media-img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Instant accessible focus ring */
+.about-focusable:focus-visible {
+  outline: 2px solid var(--about-accent);
+  outline-offset: 3px;
+}
+
+/* Subtle ambient starlight / dust field */
+@keyframes about-dust-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(-8px, -16px, 0);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
+  }
+}
+
+.about-dust-layer {
+  animation: about-dust-drift 14s ease-in-out infinite;
+}
+
+/* Optical viewport edge band chromatic aberration text */
+.optical-band-item {
+  will-change: transform, opacity;
+  transform-origin: center left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-dust-layer {
+    animation: none;
+  }
+  .glass-prism-card,
+  .glass-media-img {
+    transition: none;
+  }
+  .glass-prism-interactive:hover {
+    transform: none;
+  }
+  .glass-prism-interactive:hover .glass-media-img {
+    transform: none;
+  }
+}
+
+/* Keep the image within the glass slab at every viewport size. */
+.about-card-image { width: 100%; aspect-ratio: 16 / 10; flex-shrink: 0; }
+.about-detail-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.about-focusable { min-height: 44px; }
+.about-carousel-card { padding: 12px; }
+.optical-band-item { transform-origin: center; }
+
+@media (max-width: 767px) {
+  .about-stage { height: 100svh; padding-top: 0; }
+  .about-stage > .relative { display: block; padding: 0 20px; }
+  .about-card-arc {
+    height: 100svh; overflow: visible; perspective: 850px;
+    mask-image: none !important; -webkit-mask-image: none !important;
+  }
+  .about-carousel-card { width: 188px; border-radius: 8px; }
+  .about-carousel-card .about-display { font-size: 15px; }
+  .about-readout { display: none; }
+  .about-stage > .pointer-events-auto {
+    width: 88px; height: 108px; bottom: 18px; right: 14px; pointer-events: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .about-card-arc { --about-arc-offset: -20svh; }
+}
+.about-focusable:active { filter: brightness(0.92); }
+.about-focusable:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Clear optical faces and a continuous, shared-depth card drum. */
+:root {
+  --about-clear-face: linear-gradient(125deg, rgba(215,239,255,.035), rgba(9,16,24,.12) 44%, rgba(215,239,255,.025));
+  --about-label-face: linear-gradient(transparent 35%, rgba(3,8,14,.4));
+  --about-slab-edge: rgba(230,248,255,.72);
+  --about-slab-depth: rgba(119,189,215,.22);
+  --about-slab-shadow: rgba(0,0,0,.2);
+}
+[data-theme="light"] {
+  --about-clear-face: linear-gradient(125deg, rgba(255,255,255,.08), rgba(231,241,245,.1) 44%, rgba(255,255,255,.02));
+  --about-label-face: linear-gradient(transparent 35%, rgba(245,249,251,.35));
+  --about-slab-edge: rgba(255,255,255,.95);
+  --about-slab-depth: rgba(80,112,128,.24);
+  --about-slab-shadow: rgba(18,40,52,.12);
+}
+.glass-prism-card {
+  border-radius: 9px;
+  background: var(--about-clear-face);
+  border-color: var(--about-slab-edge);
+  backdrop-filter: blur(2px) saturate(1.2);
+  -webkit-backdrop-filter: blur(2px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px var(--about-slab-depth), inset 2px 2px 1px var(--about-slab-edge),
+    inset -3px -2px 1px var(--about-slab-depth), 2px 2px 0 var(--about-slab-edge),
+    5px 3px 0 var(--about-slab-depth), 0 12px 36px var(--about-slab-shadow);
+}
+.about-root[data-theme="light"] .glass-prism-card {
+  box-shadow: inset 0 0 0 1px var(--about-slab-depth), inset 2px 2px 1px var(--about-slab-edge),
+    inset -3px -2px 1px var(--about-slab-depth), 2px 2px 0 var(--about-slab-edge),
+    5px 3px 0 var(--about-slab-depth), 0 12px 36px var(--about-slab-shadow);
+}
+.glass-prism-card::before { padding: 4px; }
+.about-card-arc {
+  isolation: isolate;
+  overflow: visible;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+.about-card-face {
+  display: block; width: 100%; height: 100%; padding: 16px;
+  text-align: left; border: 0; border-radius: 4px; overflow: hidden;
+  background: var(--about-label-face); color: var(--about-ink); cursor: pointer;
+}
+.about-card-face > div { height: 100%; justify-content: space-between; gap: 12px; }
+.about-card-face .about-card-image { aspect-ratio: 16 / 11; border-radius: 3px; }
+.about-card-face .about-display { font-size: 19px; line-height: 1.18; }
+.about-drum-fallback { display: grid; gap: 24px; width: 100%; max-height: 100%; overflow-y: auto; padding: 20px; }
+.about-fallback-card { padding: 16px; width: 100%; text-align: left; }
+.about-readout { align-items: center; }
+.about-readout-window { position: relative; height: min(420px, 57svh); width: 100%; max-width: 480px; overflow: clip; perspective: 900px; }
+.about-rolling-section {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+  transform-origin: 50% 50% -100px; backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.about-roll-category { font-size: 12px; color: var(--about-ink-muted); }
+.about-roll-title { font-size: clamp(30px, 3.2vw, 48px); line-height: 1.08; letter-spacing: -.04em; font-weight: 500; margin: 16px 0; }
+.about-roll-summary { font-size: clamp(15px, 1.2vw, 18px); line-height: 1.5; color: var(--about-ink-soft); }
+.about-open-button { align-self: flex-start; padding: 12px 20px; margin-top: 24px; font-size: 13px; }
+
+/* The complete intro slab, back control and overview cue share one viewport. */
+.about-detail-inner { width: min(100% - 48px, 1120px); margin-inline: auto; padding-bottom: 72px; }
+.about-detail-intro { height: 100svh; box-sizing: border-box; padding-block: 24px 16px; display: grid; grid-template-rows: 44px minmax(0, 1fr) 36px; gap: 12px; }
+.about-detail-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; gap: 40px; min-height: 0; }
+.about-detail-card { padding: clamp(16px, 3svh, 28px); min-width: 0; max-height: 100%; }
+.about-detail-card-content { position: relative; z-index: 3; display: flex; flex-direction: column; gap: clamp(8px, 1.4svh, 16px); }
+.about-detail-image { width: 100%; height: clamp(72px, 15svh, 140px); aspect-ratio: auto; object-fit: cover; border-radius: 4px; }
+.about-detail-title { margin: 0; font-size: clamp(24px, 4.5svh, 42px); line-height: 1.08; font-weight: 500; letter-spacing: -.035em; }
+.about-detail-card-content > p { font-size: clamp(13px, 1.9svh, 17px); line-height: 1.45; margin: 0; }
+.about-detail-card-content > p.about-mono { font-size: 10px; line-height: 1.3; }
+.about-detail-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 12px; border-top: 1px solid var(--about-glass-border); }
+.about-detail-meta .text-sm { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.about-detail-monogram { display: flex; align-items: center; justify-content: center; min-height: 0; }
+.about-detail-r { width: min(100%, 280px); height: min(36svh, 280px); }
+.about-detail-overview-cue { display: flex; align-items: center; border-top: 1px solid var(--about-glass-border); }
+@media (max-width: 767px) {
+  .about-card-arc { --about-arc-offset: 0px; }
+  .about-detail-inner { width: calc(100% - 36px); }
+  .about-detail-intro { padding-block: 16px; gap: 12px; }
+  .about-detail-hero { grid-template-columns: minmax(0, 1fr); gap: 0; position: relative; }
+  .about-detail-monogram { position: absolute; right: 0; top: -54px; pointer-events: none; }
+  .about-detail-r { width: 54px; height: 54px; }
+  .about-detail-title { font-size: clamp(24px, 4svh, 32px); }
+  .about-detail-meta { gap: 8px; }
+  .about-detail-meta .text-sm { font-size: 11px; }
+}
+@media (max-height: 650px) {
+  .about-detail-card { padding: 16px; }
+  .about-detail-card-content { gap: 8px; }
+  .about-detail-image { height: 64px; }
+  .about-detail-card-content > p.about-mono { display: none; }
+  .about-detail-title { font-size: 26px; }
+  .about-detail-card-content > p { font-size: 13px; }
+}
+@media (max-height: 560px) { .about-detail-image { display: none; } }
+@media (max-height: 480px) {
+  .about-detail-intro { height: auto; min-height: 100svh; grid-template-rows: 44px auto 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-rolling-section { will-change: auto; }
+}
+
+/* Keep the editorial copy anchored; reveal it in place as the drum turns. */
+.about-rolling-section {
+  display: grid; grid-template-rows: 20px 104px 100px 48px; gap: 12px;
+  align-content: center; transform: none; will-change: opacity;
+}
+.about-roll-title { margin: 0; align-self: center; }
+.about-roll-summary { margin: 0; align-self: start; }
+.about-open-button { margin-top: 0; justify-self: start; align-self: start; }
+.about-detail-card-content > div:first-child { min-height: 64px; gap: 16px; }
+.about-detail-image {
+  display: block; width: auto; height: auto; max-width: 112px; max-height: 84px;
+  aspect-ratio: auto; object-fit: contain; margin-left: auto; flex-shrink: 0;
+}
+@media (max-width: 767px) {
+  .about-detail-image { max-width: 88px; max-height: 64px; }
+}
+@media (max-height: 650px) {
+  .about-detail-image { max-width: 80px; max-height: 48px; }
+  .about-detail-card-content > div:first-child { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .about-rolling-section { will-change: auto; } }
+
+.about-card-face { position: relative; }
+.about-card-face::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--about-card-sheen); z-index: 20; pointer-events: none;
+}
+.about-card-face > div > div:first-child { min-height: 16px; }
+
+.glass-prism-card::after { inset: 0; }
+.about-drum-accessible { position: absolute; inset: 0; pointer-events: none; }
+.about-drum-accessible .about-card-face { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(100%); }
+.about-drum-accessible .about-card-face:focus-visible {
+  width: 245px; height: 310px; padding: 16px; clip-path: none;
+  left: 50%; top: 50%; transform: translate(-50%,-50%); background: var(--about-bg); pointer-events: auto;
+}
+
+@media (min-width: 768px) { .about-card-arc { height: 100svh; } }
+
+.about-roll-title { align-self: start; }
+
+.about-footer-toggle {
+  position: fixed; top: 100px; right: max(20px, calc((100% - 1120px)/2));
+  z-index: 60; min-height: 44px; padding: 10px 20px; border-radius: 999px;
+  color: var(--about-ink); font-size: 13px; cursor: pointer;
+}
+.about-card-leader { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12; pointer-events: none; }
+.about-card-leader path { stroke: var(--about-leader); stroke-width: 1; fill: none; }
+@media (max-width: 767px) { .about-card-leader { display: none; } }

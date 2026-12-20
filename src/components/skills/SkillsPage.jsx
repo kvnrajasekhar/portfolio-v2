@@ -2,11 +2,12 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 import {
-    SiJavascript, SiPython, SiSpringboot, SiNodedotjs, SiExpress,
-    SiDotnet, SiReact, SiTailwindcss, SiFramer, SiMui, SiMongodb,
-    SiDocker, SiGithubactions, SiVercel,
+    SiTypescript, SiJavascript, SiPython, SiNestjs, SiFastapi,
+    SiNodedotjs, SiExpress, SiApachekafka, SiSocketdotio, SiJsonwebtokens,
+    SiPostgresql, SiMongodb, SiRedis, SiPytest, SiJest, SiDocker,
+    SiGithub, SiReact, SiExpo,
 } from "react-icons/si";
-import { FaJava, FaAws } from "react-icons/fa";
+import { FaAws, FaDatabase, FaServer, FaBolt, FaVial, FaCode, FaSitemap, FaTasks, FaCodeBranch } from "react-icons/fa";
 import { GrOracle } from "react-icons/gr";
 import AtomicTransition from "../transition/AtomicTransition";
 
@@ -26,40 +27,52 @@ const LAYERS = [
         id: "L01", label: "Core Engines", sublabel: "Languages",
         color: "#5cbdb9",
         skills: [
-            { name: "Java", years: 1, tooltip: "Enterprise Logic & Spring ecosystem", icon: <FaJava /> },
-            { name: "JavaScript ES6+", years: 2, tooltip: "Web Orchestration & async patterns", icon: <SiJavascript /> },
-            { name: "Python", years: 2, tooltip: "Scripting, automation & data tasks", icon: <SiPython /> },
+            { name: "TypeScript", years: 1.5, tooltip: "Static typing for scalable backend & frontend", icon: <SiTypescript /> },
+            { name: "JavaScript", years: 2, tooltip: "Web orchestration & async patterns", icon: <SiJavascript /> },
+            { name: "Python", years: 2, tooltip: "FastAPI services, scripting & automation", icon: <SiPython /> },
+            { name: "SQL", years: 2, tooltip: "Relational modeling, joins & query tuning", icon: <FaDatabase /> },
         ],
     },
     {
-        id: "L02", label: "Framework Ecosystem", sublabel: "Backend + Frontend",
+        id: "L02", label: "Framework Ecosystem", sublabel: "Backend + Core & Frontend",
         color: "#c9b8f5",
         backend: [
-            { name: "Spring Boot", years: 1, tooltip: "REST APIs, MVC, Hibernate ORM", icon: <SiSpringboot /> },
+            { name: "NestJS", years: 1, tooltip: "Modular TypeScript backend architecture", icon: <SiNestjs /> },
+            { name: "FastAPI", years: 1, tooltip: "High-performance async Python APIs", icon: <SiFastapi /> },
             { name: "Node.js", years: 2, tooltip: "Event-loop server architecture", icon: <SiNodedotjs /> },
             { name: "Express.js", years: 2, tooltip: "Middleware routing & REST design", icon: <SiExpress /> },
-            // { name: "ASP.NET MVC", years: 0.5, tooltip: "C# based enterprise MVC pattern", icon: <SiDotnet /> },
+            { name: "RESTful APIs", years: 2, tooltip: "Resource modeling, validation & contracts", icon: <FaServer /> },
+            { name: "Apache Kafka", years: 1, tooltip: "Event-driven streaming & async pipelines", icon: <SiApachekafka /> },
+            { name: "BullMQ", years: 1, tooltip: "Redis-backed job queues & workers", icon: <FaBolt /> },
+            { name: "Socket.IO", years: 1, tooltip: "Real-time bidirectional communication", icon: <SiSocketdotio /> },
+            { name: "JWT", years: 2, tooltip: "Stateless token auth & RBAC guards", icon: <SiJsonwebtokens /> },
         ],
         frontend: [
+            { name: "Data Structures & Algorithms", years: 2, tooltip: "Complexity analysis & problem solving", icon: <FaCode /> },
+            { name: "System Design", years: 1.5, tooltip: "Scalable architecture, queues & caching", icon: <FaSitemap /> },
+            { name: "Scrum", years: 1.5, tooltip: "Agile sprints, standups & cross-team delivery", icon: <FaTasks /> },
+            { name: "Code Reviews", years: 1.5, tooltip: "Maintainability, edge cases & feedback", icon: <FaCodeBranch /> },
             { name: "React.js", years: 2, tooltip: "Hooks, Context API, component design", icon: <SiReact /> },
-            { name: "Tailwind CSS", years: 1.5, tooltip: "Utility-first responsive UI", icon: <SiTailwindcss /> },
-            { name: "Framer Motion", years: 1, tooltip: "Animation & interaction layer", icon: <SiFramer /> },
-            { name: "Material-UI", years: 1.5, tooltip: "Component library & theming", icon: <SiMui /> },
+            { name: "React Native (Expo)", years: 1, tooltip: "Cross-platform mobile apps with Expo", icon: <SiExpo /> },
         ],
     },
     {
         id: "L03", label: "Data & Infrastructure", sublabel: "Foundation",
         color: "#f7c4a0",
         databases: [
-            { name: "MongoDB", years: 2, tooltip: "Document store, Mongoose schemas", icon: <SiMongodb /> },
-            { name: "Oracle SQL", years: 1, tooltip: "Relational design, stored procedures", icon: <GrOracle /> },
-            { name: "PL/SQL", years: 0.5, tooltip: "Oracle procedural SQL scripting", icon: <GrOracle /> },
+            { name: "PostgreSQL", years: 1.5, tooltip: "Relational schemas, indexing & transactions", icon: <SiPostgresql /> },
+            { name: "Oracle SQL", years: 1, tooltip: "Relational design & query optimization", icon: <GrOracle /> },
+            { name: "SQL Server", years: 1, tooltip: "Enterprise relational data & queries", icon: <FaDatabase /> },
+            { name: "MongoDB", years: 2, tooltip: "Document store, Mongoose schemas & pipelines", icon: <SiMongodb /> },
+            { name: "Redis", years: 1, tooltip: "In-memory caching & queue backing store", icon: <SiRedis /> },
         ],
         devops: [
+            { name: "Pytest (pytest-asyncio)", years: 1, tooltip: "Async Python unit & integration testing", icon: <SiPytest /> },
+            { name: "Jest", years: 1.5, tooltip: "JavaScript & TypeScript test suites", icon: <SiJest /> },
+            { name: "Node Test Runner", years: 1, tooltip: "Built-in Node.js test execution", icon: <FaVial /> },
             { name: "Docker", years: 1, tooltip: "Containerisation & compose stacks", icon: <SiDocker /> },
-            { name: "GitHub Actions", years: 1, tooltip: "CI/CD pipeline automation", icon: <SiGithubactions /> },
-            { name: "Vercel", years: 1.5, tooltip: "Frontend deployment & edge functions", icon: <SiVercel /> },
-            { name: "AWS", years: 0.2, tooltip: "Developer Associate — In Progress", icon: <FaAws />, status: "IN_PROGRESS", progress: 22 },
+            { name: "AWS (EC2, RDS, IAM)", years: 1, tooltip: "Compute, managed databases & access control", icon: <FaAws /> },
+            { name: "Git/GitHub", years: 2, tooltip: "Version control, branching & PR workflows", icon: <SiGithub /> },
         ],
     },
 ];
@@ -372,21 +385,6 @@ function SkillChip({ skill, color, isDark, showTooltip = true }) {
                     {skill.name}
                 </span>
                 <YearBadge years={skill.years} color={color} isDark={isDark} />
-
-                {skill.status === "IN_PROGRESS" && (
-                    <span style={{
-                        fontFamily: "'Courier New',monospace",
-                        fontSize: 7, fontWeight: 800,
-                        color: "#f7c4a0",
-                        background: "rgba(247,196,160,0.15)",
-                        border: "1px solid rgba(247,196,160,0.4)",
-                        borderRadius: 3, padding: "1px 5px",
-                        letterSpacing: "0.15em",
-                        animation: "pulse 1.8s ease-in-out infinite",
-                    }}>
-                        IN PROGRESS
-                    </span>
-                )}
             </motion.div>
 
             {/* Tooltip Fix: Fixed position centers above the tracked coordinate */}
@@ -430,41 +428,6 @@ function SkillChip({ skill, color, isDark, showTooltip = true }) {
                     </motion.div>
                 )}
             </AnimatePresence>
-        </div>
-    );
-}
-
-// ─── AWS PROGRESS BAR ────────────────────────────────────────────────────────
-function AWSBar({ isDark }) {
-    const ref = useRef(null);
-    const inView = useInView(ref, { once: true });
-    return (
-        <div ref={ref} style={{
-            background: isDark ? "rgba(247,196,160,0.08)" : "rgba(247,196,160,0.12)",
-            border: "1px solid rgba(247,196,160,0.35)",
-            borderRadius: "0 6px 6px 0",
-            padding: "12px 16px",
-            display: "flex", flexDirection: "column", gap: 8,
-        }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontFamily: "'Courier New',monospace", fontSize: 10, fontWeight: 800, color: isDark ? "#ffffff" : "#000000", letterSpacing: "0.2em" }}>
-                    AWS Developer Associate
-                </span>
-                <span style={{ fontFamily: "'Courier New',monospace", fontSize: 9, color: "#f7c4a0", fontWeight: 900 }}>
-                    22% · IN PROGRESS
-                </span>
-            </div>
-            <div style={{ height: 4, backgroundImage: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)", borderRadius: 2, overflow: "hidden" }}>
-                <motion.div
-                    initial={{ width: 0 }}
-                    animate={inView ? { width: "22%" } : {}}
-                    transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
-                    style={{ height: "100%", backgroundImage: "linear-gradient(90deg, #f7c4a088, #f7c4a0)", boxShadow: "0 0 8px #f7c4a099" }}
-                />
-            </div>
-            <span style={{ fontFamily: "'Courier New',monospace", fontSize: 9, color: isDark ? "rgba(255,255,255,0.4)" : "rgba(10,18,18,0.45)", letterSpacing: "0.12em" }}>
-                Target: AWS Certified Developer Associate Q3 2025
-            </span>
         </div>
     );
 }
@@ -570,7 +533,7 @@ function LayerCard({ layer, isDark, index, color }) {
                                     </div>
                                     <div>
                                         <div style={{ fontFamily: "'Courier New',monospace", fontSize: 9, fontWeight: 800, letterSpacing: "0.25em", color: isDark ? "rgba(255,255,255,0.35)" : "rgba(10,18,18,0.4)", textTransform: "uppercase", marginBottom: 10 }}>
-                      // Frontend
+                      // Core & Frontend
                                         </div>
                                         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                                             {layer.frontend.map(s => <SkillChip key={s.name} skill={s} color={layer.color} isDark={isDark} />)}
@@ -584,7 +547,7 @@ function LayerCard({ layer, isDark, index, color }) {
                                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                                     <div>
                                         <div style={{ fontFamily: "'Courier New',monospace", fontSize: 9, fontWeight: 800, letterSpacing: "0.25em", color: isDark ? "rgba(255,255,255,0.35)" : "rgba(10,18,18,0.4)", textTransform: "uppercase", marginBottom: 10 }}>
-                      // Databases
+                      // Databases & Caching
                                         </div>
                                         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                                             {layer.databases.map(s => <SkillChip key={s.name} skill={s} color={layer.color} isDark={isDark} />)}
@@ -592,13 +555,12 @@ function LayerCard({ layer, isDark, index, color }) {
                                     </div>
                                     <div>
                                         <div style={{ fontFamily: "'Courier New',monospace", fontSize: 9, fontWeight: 800, letterSpacing: "0.25em", color: isDark ? "rgba(255,255,255,0.35)" : "rgba(10,18,18,0.4)", textTransform: "uppercase", marginBottom: 10 }}>
-                      // Cloud & DevOps
+                      // Testing & DevOps
                                         </div>
                                         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                                            {layer.devops.filter(s => s.status !== "IN_PROGRESS").map(s => <SkillChip key={s.name} skill={s} color={layer.color} isDark={isDark} />)}
+                                            {layer.devops.map(s => <SkillChip key={s.name} skill={s} color={layer.color} isDark={isDark} />)}
                                         </div>
                                     </div>
-                                    <AWSBar isDark={isDark} />
                                 </div>
                             )}
                         </div>

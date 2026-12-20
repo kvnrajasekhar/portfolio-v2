@@ -2,6 +2,8 @@
 
 @config "../tailwind.config.js";
 
+@source not "../.taste-skill";
+
 /* Global transition */
 * {
   transition: background-color 0.4s, color 0.4s, border-color 0.3s;
