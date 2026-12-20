@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 
 const USERNAME = "kvnrajasekhar";
@@ -60,6 +60,8 @@ function NativeActivityGraph({ isDark }) {
   }, [days]);
 
   const accent = isDark ? "#5cbdb9" : "#2a9e9a";
+  const lineColor = isDark ? "#EB1484" : "#a20d57";
+  const pointColor = isDark ? "#C29AEB" : "#6b21a8";
   const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)";
   const labelColor = isDark ? "rgba(161,161,170,0.85)" : "rgba(71,85,105,0.85)";
 
@@ -107,8 +109,8 @@ function NativeActivityGraph({ isDark }) {
       >
         <defs>
           <linearGradient id="gh-area-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#EB1484" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#EB1484" stopOpacity="0.02" />
+            <stop offset="0%" stopColor={lineColor} stopOpacity="0.34" />
+            <stop offset="100%" stopColor={lineColor} stopOpacity="0.02" />
           </linearGradient>
         </defs>
 
@@ -144,7 +146,7 @@ function NativeActivityGraph({ isDark }) {
         <path
           d={chart.linePath}
           fill="none"
-          stroke="#EB1484"
+          stroke={lineColor}
           strokeWidth="2.4"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -172,7 +174,7 @@ function NativeActivityGraph({ isDark }) {
                 cx={p.x}
                 cy={p.y}
                 r={isHovered ? 5.5 : 3.2}
-                fill={isHovered ? "#5cbdb9" : "#C29AEB"}
+                fill={isHovered ? accent : pointColor}
                 stroke={isDark ? "#000000" : "#ffffff"}
                 strokeWidth="1.5"
                 style={{ cursor: "pointer" }}
@@ -243,7 +245,7 @@ const GitHubStats = () => {
       </div>
 
       {/* ── Native Live Activity Graph (Full Width) ── */}
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         className="p-6 rounded-[2rem] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-[#080808]"
@@ -253,12 +255,12 @@ const GitHubStats = () => {
         <div className="overflow-hidden rounded-xl border border-zinc-100 dark:border-zinc-900 bg-white dark:bg-black p-4">
           <NativeActivityGraph isDark={isDark} />
         </div>
-      </motion.div>
+      </Motion.div>
 
       {/* ── Summary Grid (2x2 on Desktop) ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {statsCards.map((card) => (
-          <motion.div
+          <Motion.div
             key={card.id}
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -282,7 +284,7 @@ const GitHubStats = () => {
                 style={{ display: "block" }}
               />
             </div>
-          </motion.div>
+          </Motion.div>
         ))}
       </div>
     </div>

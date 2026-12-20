@@ -231,3 +231,19 @@ html, body { overflow-x: clip; }
   .replay-mobile { display: inline; }
   .identity-replay-hint { font-size: 11px; }
 }
+
+.hero-loader {
+  position: fixed; inset: 0; z-index: 200000;
+  display: grid; place-items: center;
+  background: var(--identity-light-bg); color: var(--identity-light-ink);
+  font-family: var(--identity-sans);
+}
+.hero-loader[data-theme='dark'] { background: var(--identity-dark-bg); color: var(--identity-dark-ink); }
+.hero-loader-content { width: min(280px, calc(100% - 48px)); }
+.hero-loader-label { display: block; font-size: 14px; }
+.hero-loader-count { display: block; margin: 16px 0 24px; font-size: clamp(64px, 12vw, 100px); line-height: 1; font-variant-numeric: tabular-nums; }
+.hero-loader-count > span { font-size: .4em; }
+.hero-loader-track { height: 2px; background: var(--identity-light-rule); overflow: hidden; }
+.hero-loader-track > span { display: block; height: 100%; background: currentColor; transform-origin: left; }
+.hero-loader[data-theme='dark'] .hero-loader-track { background: var(--identity-dark-rule); }
+@media (prefers-reduced-motion: reduce) { .hero-loader * { transition: none; } }

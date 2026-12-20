@@ -1,5 +1,6 @@
-import { useRef, useState, useEffect, useCallback } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { RESUME_DATA } from "../resume/resumeData";
+import { useRef, useState, useEffect } from "react";
+import { motion as Motion, useInView, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import AtomicTransition from "../transition/AtomicTransition";
@@ -131,7 +132,7 @@ function ImageLightbox({ images, startIndex, onClose, isDark }) {
     };
 
     return (
-        <motion.div
+        <Motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
             className="lg:mt-12"
@@ -142,7 +143,7 @@ function ImageLightbox({ images, startIndex, onClose, isDark }) {
                 alignItems: "center", justifyContent: "center", padding: 24,
             }}
         >
-            <motion.div
+            <Motion.div
                 initial={{ scale: 0.88, y: 20 }} animate={{ scale: 1, y: 0 }}
                 onClick={e => e.stopPropagation()}
                 className="mt-9"
@@ -276,8 +277,8 @@ function ImageLightbox({ images, startIndex, onClose, isDark }) {
                     background: "none", border: "none", color: "rgba(255,255,255,0.5)",
                     fontSize: 20, cursor: "pointer", fontFamily: "'Courier New', monospace",
                 }}>✕ CLOSE</button>
-            </motion.div>
-        </motion.div>
+            </Motion.div>
+        </Motion.div>
     );
 }
 
@@ -298,7 +299,7 @@ function ThumbnailStrip({ images, isDark, label }) {
                 </span>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     {images.map((img, i) => (
-                        <motion.button
+                        <Motion.button
                             key={i} onClick={() => openAt(i)}
                             whileHover={{ scale: 1.04 }}
                             style={{
@@ -316,7 +317,7 @@ function ThumbnailStrip({ images, isDark, label }) {
                                 </div>
                             )}
                             {/* Hover overlay with label */}
-                            <motion.div
+                            <Motion.div
                                 initial={{ opacity: 0 }} whileHover={{ opacity: 1 }}
                                 style={{
                                     position: "absolute", inset: 0,
@@ -327,7 +328,7 @@ function ThumbnailStrip({ images, isDark, label }) {
                                 <span style={{ fontFamily: "'Courier New', monospace", fontSize: 7, color: isDark ? teal : "#fff", textAlign: "center", letterSpacing: "0.1em", lineHeight: 1.4 }}>
                                     {img.label}
                                 </span>
-                            </motion.div>
+                            </Motion.div>
                             {/* Index badge */}
                             <div style={{
                                 position: "absolute", top: 3, left: 3,
@@ -336,7 +337,7 @@ function ThumbnailStrip({ images, isDark, label }) {
                             }}>
                                 {String(i + 1).padStart(2, "0")}
                             </div>
-                        </motion.button>
+                        </Motion.button>
                     ))}
                 </div>
             </div>
@@ -354,7 +355,7 @@ function ThumbnailStrip({ images, isDark, label }) {
 function AxisDot({ color, isDark, size = 10 }) {
     return (
         <div style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
-            <motion.div
+            <Motion.div
                 animate={{ scale: [1, 1.6, 1], opacity: [0.6, 0, 0.6] }}
                 transition={{ repeat: Infinity, duration: 2.2 }}
                 style={{ position: "absolute", inset: 0, borderRadius: "50%", background: color }}
@@ -369,12 +370,12 @@ function Reveal({ children, delay = 0, className = "" }) {
     const ref = useRef(null);
     const inView = useInView(ref, { once: true, margin: "-50px" });
     return (
-        <motion.div ref={ref} initial={{ opacity: 0, y: 24 }}
+        <Motion.div ref={ref} initial={{ opacity: 0, y: 24 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
             className={className}>
             {children}
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -383,7 +384,7 @@ function SectionHeader({ index, tag, title, role, subtitle, isDark, color }) {
     const ref = useRef(null);
     const inView = useInView(ref, { once: true });
     return (
-        <motion.div ref={ref} initial={{ opacity: 0, x: -24 }}
+        <Motion.div ref={ref} initial={{ opacity: 0, x: -24 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.55 }}
             style={{ marginBottom: "clamp(32px,5vw,48px)" }}
@@ -417,7 +418,7 @@ function SectionHeader({ index, tag, title, role, subtitle, isDark, color }) {
                     </div>
                 )}
             </div>
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -426,35 +427,12 @@ function SectionHeader({ index, tag, title, role, subtitle, isDark, color }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 const WORK_EXP = [
     {
-        role: "Software Engineer Trainee",
-        company: "Cognizant Technology Solutions",
-        period: "Sep 2025 – Present",
-        location: "Hyderabad, India",
+        ...RESUME_DATA.experience[0],
         status: "ACTIVE",
         color: "#5cbdb9",
-        stack: ["C#", "ASP.NET MVC", "Oracle SQL", "MS Access", "BI Reporting"],
-        bullets: [
-            { text: "Architect and maintain a critical data synchronization layer using Microsoft Access as a middleware bridge; engineered complex SQL queries to flow data from backend servers to BI platforms.", impact: "Production BI Pipeline" },
-            { text: "Design and optimize database schemas and complex queries in Oracle SQL Developer for highly accurate Business Intelligence customer reports per evolving business requirements.", impact: "35% query optimization" },
-            { text: "Translate intricate client business requirements into functional database updates, modifying middleware queries to ensure real-time accuracy in Customer BI Reports and financial dashboards.", impact: "Real-time BI accuracy" },
-            { text: "Actively participate in Scrum ceremonies, collaborating with Business Analysts and QA Engineers to debug production data discrepancies and deploy schema updates.", impact: "99.5% uptime" },
-        ],
+        bullets: RESUME_DATA.experience[0].bullets.map(({ text, metric }) => ({ text, impact: metric })),
     },
-    {
-        role: "Programmer Analyst Trainee",
-        company: "Cognizant Technology Solutions",
-        period: "Feb 2025 – Aug 2025",
-        location: "Chennai, India",
-        status: "COMPLETED",
-        color: "#c9b8f5",
-        stack: ["Spring Boot", "Java", "JPA", "PostgreSQL", "JWT", "Docker", "Render"],
-        bullets: [
-            { text: "Architected and led implementation of production-ready Food Ordering Management Platform using 3-tier design pattern with Spring Boot, JPA, and PostgreSQL.", impact: "Production deployed" },
-            { text: "Engineered secure REST API ecosystem with 15+ endpoints implementing JWT stateless authentication, role-based authorization, XSS prevention, CORS configuration.", impact: "15+ endpoints" },
-            { text: "Containerized full application stack using Docker; orchestrated deployment to Render Cloud platform with environment-based configuration management.", impact: "Docker containerized" },
-            { text: "Completed intensive enterprise software development training, achieving conversion to full-time Software Engineer role based on technical performance.", impact: "FTE conversion" },
-        ],
-    },
+
 ];
 
 function WorkEntry({ job, isDark, index }) {
@@ -465,7 +443,7 @@ function WorkEntry({ job, isDark, index }) {
     const bodyC = isDark ? "rgba(255,255,255,0.68)" : "rgba(10,18,18,0.7)";
 
     return (
-        <motion.div ref={ref} initial={{ opacity: 0, y: 28 }}
+        <Motion.div ref={ref} initial={{ opacity: 0, y: 28 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
             style={{ display: "flex", gap: "clamp(16px,3vw,36px)", alignItems: "flex-start" }}
@@ -473,7 +451,7 @@ function WorkEntry({ job, isDark, index }) {
             {/* Timeline axis */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 4, flexShrink: 0 }}>
                 <AxisDot color={job.color} isDark={isDark} size={10} />
-                {index === 0 && (
+                {index < WORK_EXP.length - 1 && (
                     <div style={{ width: 1, flex: 1, minHeight: 40, marginTop: 8, background: `linear-gradient(${job.color}88, transparent)` }} />
                 )}
             </div>
@@ -522,7 +500,7 @@ function WorkEntry({ job, isDark, index }) {
                     ))}
                 </div>
             </div>
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -530,9 +508,9 @@ function WorkEntry({ job, isDark, index }) {
 // §2 — COMBAT ENGINEERING (Hackathons)
 // ═══════════════════════════════════════════════════════════════════════════════
 const HACKATHONS = [
-    { id: "H01", name: "HackMela", venue: "KKR & KSR Institute of Technology and Sciences", location: "Guntur, AP", type: "Centralized · 24hr", outcome: "2ND PLACE", outcomeBg: "#f7c4a0", detail: "Competed in a centralized 24-hour hackathon against teams from multiple colleges.", stat: null },
-    { id: "H02", name: "Udvikash", venue: "R.V.R & J.C. College of Engineering", location: "Guntur, AP", type: "Centralized · 24hr", outcome: "TOP 10", outcomeBg: "#c9b8f5", detail: "Secured top 10 position in the centralized technical hackathon.", stat: null },
-    { id: "H03", name: "Hacksday National Hackathon", venue: "SMVEC", location: "Pondicherry", type: "National · 48hr", outcome: "NATIONAL FINALIST", outcomeBg: "#5cbdb9", detail: "Shortlisted among top 15 finalists from over 1400+ participating teams nationwide.", stat: "1400+ TEAMS → SHORTLISTED" },
+    { id: "H01", name: "Build with Gemini", year: "2026", venue: "Build with Gemini", location: "", type: null, outcome: "PRE-FINALIST", outcomeBg: "#5cbdb9", detail: "Reached the pre-finalist stage in Build with Gemini 2026.", stat: null },
+    { id: "H02", name: "Startup India Buildathon", year: "2026", venue: "Startup India", location: "India", type: "Buildathon", outcome: "PROTOTYPE DEPLOYER", outcomeBg: "#c9b8f5", detail: "Shortlisted among 26,000+ applications across India in Startup India Buildathon 2026.", stat: "26,000+ APPLICATIONS" },
+    { id: "H03", name: "Hacksday National Hackathon", year: "2024", venue: "SMVEC", location: "Pondicherry", type: "National · 48hr", outcome: "NATIONAL FINALIST", outcomeBg: "#5cbdb9", detail: "Shortlisted among top 15 finalists from over 1400+ participating teams nationwide.", stat: "1400+ TEAMS → SHORTLISTED" },
 ];
 
 function HackathonEntry({ hack, isDark, index }) {
@@ -542,7 +520,7 @@ function HackathonEntry({ hack, isDark, index }) {
     const muted = isDark ? "rgba(255,255,255,0.38)" : "rgba(10,18,18,0.74)";
 
     return (
-        <motion.div ref={ref} initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
+        <Motion.div ref={ref} initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.55, delay: index * 0.1 }}
             style={{
@@ -567,14 +545,14 @@ function HackathonEntry({ hack, isDark, index }) {
                         </h3>
                         <div style={{ display: "flex", alignItems: "center", fontFamily: "'Courier New', monospace", fontSize: "clamp(10px,1.1vw,12px)", color: muted }}>
                             <FaMapMarkerAlt style={{ marginRight: 4, fontSize: "0.8em" }} />
-                            <span>{hack.venue} · {hack.location}</span>
+                            <span>{hack.venue}{hack.location && ` · ${hack.location}`}</span>
                         </div>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 5 }}>
                         <span style={{ fontFamily: "'Courier New', monospace", fontSize: 9, fontWeight: 800, letterSpacing: "0.2em", color: isDark ? "#000" : "#fff", background: hack.outcomeBg, borderRadius: 4, padding: "3px 10px" }}>
                             {hack.outcome}
                         </span>
-                        <span style={{ fontFamily: "'Courier New', monospace", fontSize: 9, color: muted, letterSpacing: "0.12em" }}>{hack.type}</span>
+                        <span style={{ fontFamily: "'Courier New', monospace", fontSize: 9, color: muted, letterSpacing: "0.12em" }}>{hack.year}{hack.type && ` · ${hack.type}`}</span>
                     </div>
                 </div>
                 <p style={{ fontFamily: "'Courier New', monospace", fontSize: "clamp(10px,1.1vw,12px)", color: isDark ? "rgba(255,255,255,0.62)" : "rgba(10,18,18,0.65)", lineHeight: 1.75, margin: "0 0 8px" }}>
@@ -588,7 +566,7 @@ function HackathonEntry({ hack, isDark, index }) {
                     </div>
                 )}
             </div>
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -682,65 +660,6 @@ const CODEX_IMAGES = [
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// §6 — OPERATIONAL VALUES (Soft Skills)
-// ═══════════════════════════════════════════════════════════════════════════════
-const SOFT_SKILLS = [
-    { value: "Radical Candor", translation: "Giving and receiving high-quality code reviews. Transparency over polite ambiguity — whether in pull requests or stakeholder discussions.", link: "Professional Experience", color: "#5cbdb9" },
-    { value: "Operational Discipline", translation: "Built through four years of NCC service — from Cadet to Sergeant. Consistency, punctuality, and structured accountability applied to engineering workflows.", link: "NCC Service", color: "#FFD700" },
-    { value: "Ecosystem Thinking", translation: "Designing systems with the downstream consumer in mind — whether a database query, a REST endpoint, or a community-learning curriculum.", link: "GDG · CodeX", color: "#9976f2" },
-    { value: "Adaptive Communication", translation: "Translating complex Kafka event streams or JWT auth flows into simple language for business analysts, QA engineers, and non-technical stakeholders.", link: "Cognizant", color: "#f7c4a0" },
-    { value: "Pressure-Tested Delivery", translation: "Shipping under 24h and 48h hackathon constraints across national competitions — where scope clarity and rapid prototyping are survival skills.", link: "Hackathons", color: "#77e19d" },
-    { value: "Community Catalyst", translation: "Transitioning CodeX from a student interest group into a technical incubator, and co-orchestrating GDG workshops that connected campus talent with global technologies.", link: "GDG · CodeX", color: "#5cbdb9" },
-];
-
-function SoftSkillsSection({ isDark }) {
-    const teal = isDark ? "#5cbdb9" : "#2a9e9a";
-    const text = isDark ? "rgba(255,255,255,0.88)" : "rgba(10,18,18,0.88)";
-    const muted = isDark ? "rgba(255, 255, 255, 0.76)" : "rgba(10, 18, 18, 0.74)";
-    const bodyC = isDark ? "rgba(255,255,255,0.68)" : "rgba(10,18,18,0.7)";
-
-    return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-            {SOFT_SKILLS.map((s, i) => {
-                const ref = useRef(null);
-                const inView = useInView(ref, { once: true, margin: "-40px" });
-                const isEven = i % 2 === 0;
-
-                return (
-                    <motion.div key={s.value} ref={ref}
-                        initial={{ opacity: 0, x: isEven ? -20 : 20 }}
-                        animate={inView ? { opacity: 1, x: 0 } : {}}
-                        transition={{ duration: 0.55, delay: i * 0.08 }}
-                        style={{
-                            display: "grid",
-                            gridTemplateColumns: "clamp(120px,18vw,180px) 1fr",
-                            gap: "clamp(16px,2.5vw,32px)",
-                            alignItems: "start",
-                            padding: "clamp(14px,2vw,20px) 0",
-                            borderBottom: i < SOFT_SKILLS.length - 1 ? `1px solid ${isDark ? "rgba(255,255,255,0.05)" : "rgba(10,18,18,0.07)"}` : "none",
-                        }}
-                    >
-                        {/* Left: value name */}
-                        <div>
-                            <span style={{ fontFamily: "'Courier New', monospace", fontSize: "clamp(11px,1.3vw,13px)", fontWeight: 900, color: s.color, display: "block", letterSpacing: "-0.01em", marginBottom: 4, }}>
-                                {s.value}
-                            </span>
-                            <span style={{ fontFamily: "'Courier New', monospace", fontSize: 8, color: muted, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-                                ↔ {s.link}
-                            </span>
-                        </div>
-                        {/* Right: translation */}
-                        <p style={{ fontFamily: "'Courier New', monospace", fontSize: "clamp(10px,1.2vw,13px)", color: bodyC, lineHeight: 1.8, margin: 0 }}>
-                            {s.translation}
-                        </p>
-                    </motion.div>
-                );
-            })}
-        </div>
-    );
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
 // MAIN PAGE
 // ═══════════════════════════════════════════════════════════════════════════════
 export default function ExperiencePage() {
@@ -781,7 +700,7 @@ export default function ExperiencePage() {
                         <p style={{ fontSize: "clamp(11px,1.3vw,13px)", color: muted, maxWidth: 500, lineHeight: 1.78, margin: 0 }}>
                             Professional deployments, field operations, rank progression, and community orchestration — every chapter documented.
                         </p>
-                        <motion.div initial={{ scaleX: 0, originX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, delay: 0.3 }}
+                        <Motion.div initial={{ scaleX: 0, originX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, delay: 0.3 }}
                             style={{ marginTop: 22, height: 1.5, background: isDark ? "linear-gradient(90deg,#5cbdb9,#c9b8f5 45%,#fbe3e8 75%,transparent)" : "linear-gradient(90deg,#2a9e9a,#6040c0 45%,#c04070 75%,transparent)", opacity: isDark ? 0.45 : 0.6 }} />
                     </Reveal>
 
@@ -876,12 +795,12 @@ export default function ExperiencePage() {
                                 ))}
                             </div>
                             <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
-                                <a href="https://gdg.community.dev/gdg-on-campus-rvr-jccollege-of-engineering-guntur-india/" target="_blank" rel="noopener noreferrer"
+                                <a href="https://me.developers.google.com/u/vnrajasekhar" target="_blank" rel="noopener noreferrer"
                                     style={{ fontFamily: "'Courier New', monospace", fontSize: 10, fontWeight: 800, letterSpacing: "0.15em", color: teal, textDecoration: "none", border: `1px solid ${teal}55`, borderRadius: 5, padding: "7px 14px", transition: "all 0.2s" }}
                                     onMouseEnter={e => { e.currentTarget.style.background = `rgba(${isDark ? "92,189,185" : "42,158,154"},0.1)`; }}
                                     onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
                                 >
-                                    GDG Community Page ↗
+                                    Google Developer Profile ↗
                                 </a>
                                 {/* <a href="https://www.linkedin.com/in/kvnrs23" target="_blank" rel="noopener noreferrer"
                 style={{ fontFamily: "'Courier New', monospace", fontSize: 10, fontWeight: 800, letterSpacing: "0.15em", color: muted, textDecoration: "none", border: `1px solid ${isDark ? "rgba(255,255,255,0.1)" : "rgba(10,18,18,0.12)"}`, borderRadius: 5, padding: "7px 14px", transition: "all 0.2s" }}
@@ -928,14 +847,6 @@ export default function ExperiencePage() {
                     </section>
 
                     <div style={{ height: 1, background: sep, marginBottom: "clamp(56px,9vw,88px)" }} />
-
-                    {/* ════════════════════════════════════════════
-            §6 OPERATIONAL VALUES
-        ════════════════════════════════════════════ */}
-                    <section style={{ marginBottom: "clamp(56px,9vw,72px)" }}>
-                        <SectionHeader index="06" tag="Operational Values" title="Soft Skills" subtitle="Derived from real deployments — not self-assessed traits." isDark={isDark} color={isDark ? "#fbe3e8" : "#c04070"} />
-                        <SoftSkillsSection isDark={isDark} />
-                    </section>
 
                     {/* Footer rule */}
                     <Reveal>

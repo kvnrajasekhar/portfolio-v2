@@ -1,5 +1,5 @@
-import { useRef, useState, useEffect, useCallback } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { motion as Motion, useInView, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 import {
     SiTypescript, SiJavascript, SiPython, SiNestjs, SiFastapi,
@@ -27,52 +27,52 @@ const LAYERS = [
         id: "L01", label: "Core Engines", sublabel: "Languages",
         color: "#5cbdb9",
         skills: [
-            { name: "TypeScript", years: 1.5, tooltip: "Static typing for scalable backend & frontend", icon: <SiTypescript /> },
-            { name: "JavaScript", years: 2, tooltip: "Web orchestration & async patterns", icon: <SiJavascript /> },
-            { name: "Python", years: 2, tooltip: "FastAPI services, scripting & automation", icon: <SiPython /> },
-            { name: "SQL", years: 2, tooltip: "Relational modeling, joins & query tuning", icon: <FaDatabase /> },
+            { name: "TypeScript", tooltip: "Static typing for scalable backend & frontend", icon: <SiTypescript /> },
+            { name: "JavaScript", tooltip: "Web orchestration & async patterns", icon: <SiJavascript /> },
+            { name: "Python", tooltip: "FastAPI services, scripting & automation", icon: <SiPython /> },
+            { name: "SQL", tooltip: "Relational modeling, joins & query tuning", icon: <FaDatabase /> },
         ],
     },
     {
         id: "L02", label: "Framework Ecosystem", sublabel: "Backend + Core & Frontend",
         color: "#c9b8f5",
         backend: [
-            { name: "NestJS", years: 1, tooltip: "Modular TypeScript backend architecture", icon: <SiNestjs /> },
-            { name: "FastAPI", years: 1, tooltip: "High-performance async Python APIs", icon: <SiFastapi /> },
-            { name: "Node.js", years: 2, tooltip: "Event-loop server architecture", icon: <SiNodedotjs /> },
-            { name: "Express.js", years: 2, tooltip: "Middleware routing & REST design", icon: <SiExpress /> },
-            { name: "RESTful APIs", years: 2, tooltip: "Resource modeling, validation & contracts", icon: <FaServer /> },
-            { name: "Apache Kafka", years: 1, tooltip: "Event-driven streaming & async pipelines", icon: <SiApachekafka /> },
-            { name: "BullMQ", years: 1, tooltip: "Redis-backed job queues & workers", icon: <FaBolt /> },
-            { name: "Socket.IO", years: 1, tooltip: "Real-time bidirectional communication", icon: <SiSocketdotio /> },
-            { name: "JWT", years: 2, tooltip: "Stateless token auth & RBAC guards", icon: <SiJsonwebtokens /> },
+            { name: "NestJS", tooltip: "Modular TypeScript backend architecture", icon: <SiNestjs /> },
+            { name: "FastAPI", tooltip: "High-performance async Python APIs", icon: <SiFastapi /> },
+            { name: "Node.js", tooltip: "Event-loop server architecture", icon: <SiNodedotjs /> },
+            { name: "Express.js", tooltip: "Middleware routing & REST design", icon: <SiExpress /> },
+            { name: "RESTful APIs", tooltip: "Resource modeling, validation & contracts", icon: <FaServer /> },
+            { name: "Apache Kafka", tooltip: "Event-driven streaming & async pipelines", icon: <SiApachekafka /> },
+            { name: "BullMQ", tooltip: "Redis-backed job queues & workers", icon: <FaBolt /> },
+            { name: "Socket.IO", tooltip: "Real-time bidirectional communication", icon: <SiSocketdotio /> },
+            { name: "JWT", tooltip: "Stateless token auth & RBAC guards", icon: <SiJsonwebtokens /> },
         ],
         frontend: [
-            { name: "Data Structures & Algorithms", years: 2, tooltip: "Complexity analysis & problem solving", icon: <FaCode /> },
-            { name: "System Design", years: 1.5, tooltip: "Scalable architecture, queues & caching", icon: <FaSitemap /> },
-            { name: "Scrum", years: 1.5, tooltip: "Agile sprints, standups & cross-team delivery", icon: <FaTasks /> },
-            { name: "Code Reviews", years: 1.5, tooltip: "Maintainability, edge cases & feedback", icon: <FaCodeBranch /> },
-            { name: "React.js", years: 2, tooltip: "Hooks, Context API, component design", icon: <SiReact /> },
-            { name: "React Native (Expo)", years: 1, tooltip: "Cross-platform mobile apps with Expo", icon: <SiExpo /> },
+            { name: "Data Structures & Algorithms", tooltip: "Complexity analysis & problem solving", icon: <FaCode /> },
+            { name: "System Design", tooltip: "Scalable architecture, queues & caching", icon: <FaSitemap /> },
+            { name: "Scrum", tooltip: "Agile sprints, standups & cross-team delivery", icon: <FaTasks /> },
+            { name: "Code Reviews", tooltip: "Maintainability, edge cases & feedback", icon: <FaCodeBranch /> },
+            { name: "React.js", tooltip: "Hooks, Context API, component design", icon: <SiReact /> },
+            { name: "React Native (Expo)", tooltip: "Cross-platform mobile apps with Expo", icon: <SiExpo /> },
         ],
     },
     {
         id: "L03", label: "Data & Infrastructure", sublabel: "Foundation",
         color: "#f7c4a0",
         databases: [
-            { name: "PostgreSQL", years: 1.5, tooltip: "Relational schemas, indexing & transactions", icon: <SiPostgresql /> },
-            { name: "Oracle SQL", years: 1, tooltip: "Relational design & query optimization", icon: <GrOracle /> },
-            { name: "SQL Server", years: 1, tooltip: "Enterprise relational data & queries", icon: <FaDatabase /> },
-            { name: "MongoDB", years: 2, tooltip: "Document store, Mongoose schemas & pipelines", icon: <SiMongodb /> },
-            { name: "Redis", years: 1, tooltip: "In-memory caching & queue backing store", icon: <SiRedis /> },
+            { name: "PostgreSQL", tooltip: "Relational schemas, indexing & transactions", icon: <SiPostgresql /> },
+            { name: "Oracle SQL", tooltip: "Relational design & query optimization", icon: <GrOracle /> },
+            { name: "SQL Server", tooltip: "Enterprise relational data & queries", icon: <FaDatabase /> },
+            { name: "MongoDB", tooltip: "Document store, Mongoose schemas & pipelines", icon: <SiMongodb /> },
+            { name: "Redis", tooltip: "In-memory caching & queue backing store", icon: <SiRedis /> },
         ],
         devops: [
-            { name: "Pytest (pytest-asyncio)", years: 1, tooltip: "Async Python unit & integration testing", icon: <SiPytest /> },
-            { name: "Jest", years: 1.5, tooltip: "JavaScript & TypeScript test suites", icon: <SiJest /> },
-            { name: "Node Test Runner", years: 1, tooltip: "Built-in Node.js test execution", icon: <FaVial /> },
-            { name: "Docker", years: 1, tooltip: "Containerisation & compose stacks", icon: <SiDocker /> },
-            { name: "AWS (EC2, RDS, IAM)", years: 1, tooltip: "Compute, managed databases & access control", icon: <FaAws /> },
-            { name: "Git/GitHub", years: 2, tooltip: "Version control, branching & PR workflows", icon: <SiGithub /> },
+            { name: "Pytest (pytest-asyncio)", tooltip: "Async Python unit & integration testing", icon: <SiPytest /> },
+            { name: "Jest", tooltip: "JavaScript & TypeScript test suites", icon: <SiJest /> },
+            { name: "Node Test Runner", tooltip: "Built-in Node.js test execution", icon: <FaVial /> },
+            { name: "Docker", tooltip: "Containerisation & compose stacks", icon: <SiDocker /> },
+            { name: "AWS (EC2, RDS, IAM)", tooltip: "Compute, managed databases & access control", icon: <FaAws /> },
+            { name: "Git/GitHub", tooltip: "Version control, branching & PR workflows", icon: <SiGithub /> },
         ],
     },
 ];
@@ -137,12 +137,7 @@ const VALUES = [
 ];
 
 // ─── CERTS ────────────────────────────────────────────────────────────────────
-const CERTS = [
-    { name: "IBM Full Stack Developer", issuer: "IBM", year: 2024, color: "#5cbdb9", link: "#" },
-    { name: "Postman API Fundamentals", issuer: "Postman", year: 2024, color: "#c9b8f5", link: "https://drive.google.com/file/d/1l8Q_tP4arAryS3YrLy7FBFNhhqK5FJZX/view?usp=sharing" },
-    { name: "NCC C Certificate", issuer: "NCC India", year: 2023, color: "#f7c4a0", link: "#" },
-    { name: "Git for Beginners", issuer: "KodeKloud", year: 2024, color: "#fbe3e8", link: "https://drive.google.com/file/d/1qHHp5uyRJD75CoGnJWqAxh1l5ghzdhI7/view?usp=sharing" },
-];
+
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 function hexRgb(hex) {
@@ -150,25 +145,6 @@ function hexRgb(hex) {
     const g = parseInt(hex.slice(3, 5), 16);
     const b = parseInt(hex.slice(5, 7), 16);
     return `${r},${g},${b}`;
-}
-
-function YearBadge({ years, color, isDark }) {
-    const label = years < 1 ? `${Math.round(years * 12)}mo` : `${years}yr`;
-    return (
-        <span style={{
-            fontFamily: "'Courier New',monospace",
-            fontSize: 8, fontWeight: 800,
-            letterSpacing: "0.15em",
-            color: isDark ? `rgba(${hexRgb(color)},0.85)` : `rgba(10,18,18,0.85)`,
-            background: `rgba(${hexRgb(color)},0.25)`,
-            border: `1px solid ${color}55`,
-            borderRadius: 3,
-            padding: "2px 6px",
-            flexShrink: 0,
-        }}>
-            {label}
-        </span>
-    );
 }
 
 function SectionTag({ label, isDark, color }) {
@@ -355,7 +331,7 @@ function SkillChip({ skill, color, isDark, showTooltip = true }) {
             onMouseLeave={() => setHovered(false)}
             onClick={handleInteraction} // Handle tap for mobile
         >
-            <motion.div
+            <Motion.div
                 whileHover={{ y: -2, boxShadow: `0 6px 20px rgba(${hexRgb(color)},0.3)` }}
                 style={{
                     display: "flex", alignItems: "center", gap: 7,
@@ -384,13 +360,12 @@ function SkillChip({ skill, color, isDark, showTooltip = true }) {
                 }}>
                     {skill.name}
                 </span>
-                <YearBadge years={skill.years} color={color} isDark={isDark} />
-            </motion.div>
+            </Motion.div>
 
             {/* Tooltip Fix: Fixed position centers above the tracked coordinate */}
             <AnimatePresence>
                 {hovered && showTooltip && skill.tooltip && (
-                    <motion.div
+                    <Motion.div
                         initial={{ opacity: 0, y: 6, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 4, scale: 0.95 }}
@@ -425,7 +400,7 @@ function SkillChip({ skill, color, isDark, showTooltip = true }) {
                         }}>
                             {skill.tooltip}
                         </span>
-                    </motion.div>
+                    </Motion.div>
                 )}
             </AnimatePresence>
         </div>
@@ -439,7 +414,7 @@ function LayerCard({ layer, isDark, index, color }) {
     const inView = useInView(ref, { once: true, margin: "-60px" });
 
     return (
-        <motion.div
+        <Motion.div
             ref={ref}
             initial={{ opacity: 0, y: 40 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -493,13 +468,13 @@ function LayerCard({ layer, isDark, index, color }) {
                         </div>
                     </div>
                 </div>
-                <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.22 }}
-                    style={{ color: layer.color, fontSize: 16, fontWeight: 800 }}>▾</motion.span>
+                <Motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.22 }}
+                    style={{ color: layer.color, fontSize: 16, fontWeight: 800 }}>▾</Motion.span>
             </button>
 
             <AnimatePresence initial={false}>
                 {expanded && (
-                    <motion.div
+                    <Motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
@@ -564,10 +539,10 @@ function LayerCard({ layer, isDark, index, color }) {
                                 </div>
                             )}
                         </div>
-                    </motion.div>
+                    </Motion.div>
                 )}
             </AnimatePresence>
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -577,7 +552,7 @@ function LeadershipPillar({ pillar, index, isDark, color }) {
     const inView = useInView(ref, { once: true, margin: "-60px" });
 
     return (
-        <motion.div
+        <Motion.div
             ref={ref}
             initial={{ opacity: 0, y: 44 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -647,7 +622,7 @@ function LeadershipPillar({ pillar, index, isDark, color }) {
                     </span>
                 ))}
             </div>
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -657,7 +632,7 @@ function ValueCard({ val, index, isDark, color }) {
     const inView = useInView(ref, { once: true, margin: "-40px" });
 
     return (
-        <motion.div
+        <Motion.div
             ref={ref}
             initial={{ opacity: 0, x: index % 2 === 0 ? -24 : 24 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
@@ -698,83 +673,7 @@ function ValueCard({ val, index, isDark, color }) {
                     ))}
                 </div>
             </div>
-        </motion.div>
-    );
-}
-
-// ─── CERT VAULT ───────────────────────────────────────────────────────────────
-function CertVault({ isDark, color }) {
-    const ref = useRef(null);
-    const inView = useInView(ref, { once: true });
-
-    return (
-        <div ref={ref}>
-            <SectionTag label="Certification Vault" isDark={isDark} color={isDark ? "#5cbdb9" : "#2a9e9a"} />
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: "clamp(12px,2vw,18px)" }}>
-                {CERTS.map((cert, i) => (
-                    <motion.div
-                        key={cert.name}
-                        initial={{ opacity: 0, y: 24 }}
-                        animate={inView ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 0.5, delay: i * 0.1 }}
-                        whileHover={{ y: -3, boxShadow: `0 8px 28px rgba(${hexRgb(cert.color)},0.2)` }}
-                        style={{
-                            background: isDark ? `rgba(${hexRgb(cert.color)},0.07)` : "#ffffff",
-                            borderTopWidth: "1px",
-                            borderTopStyle: "solid",
-                            borderTopColor: color,
-                            borderRightWidth: "1px",
-                            borderRightStyle: "solid",
-                            borderRightColor: isDark ? `${color}28` : `${color}55`,
-                            borderBottomWidth: "1px",
-                            borderBottomStyle: "solid",
-                            borderBottomColor: isDark ? `${color}28` : `${color}55`,
-                            borderLeftWidth: "1px",
-                            borderLeftStyle: "solid",
-                            borderLeftColor: isDark ? `${color}28` : `${color}55`,
-                            borderRadius: 8,
-                            padding: "clamp(14px,2vw,20px)",
-                            display: "flex", flexDirection: "column", gap: 10,
-                            boxShadow: isDark ? "none" : `0 2px 14px rgba(${hexRgb(cert.color)},0.08)`,
-                            transition: "box-shadow 0.3s ease",
-                        }}
-                    >
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                            <div style={{ width: 8, height: 8, borderRadius: "50%", background: cert.color, boxShadow: `0 0 8px ${cert.color}` }} />
-                            <span style={{ fontFamily: "'Courier New',monospace", fontSize: 9, fontWeight: 800, color: cert.color, letterSpacing: "0.2em" }}>
-                                VERIFIED MODULE
-                            </span>
-                        </div>
-                        <div style={{ fontFamily: "'Courier New',monospace", fontSize: "clamp(11px,1.2vw,13px)", fontWeight: 900, color: isDark ? "#ffffff" : "#0a1212", lineHeight: 1.35 }}>
-                            {cert.name}
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                            <span style={{ fontFamily: "'Courier New',monospace", fontSize: 9, fontWeight: 700, color: isDark ? "rgba(255,255,255,0.45)" : "rgba(10,18,18,0.5)", letterSpacing: "0.1em" }}>
-                                {cert.issuer} · {cert.year}
-                            </span>
-                            <a
-                                href={cert.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                    fontFamily: "'Courier New',monospace",
-                                    fontSize: 9, fontWeight: 800,
-                                    color: isDark ? cert.color : "#0a121280",
-                                    textDecoration: "none",
-                                    background: `rgba(${hexRgb(cert.color)},0.32)`,
-                                    border: `1px solid ${cert.color}44`,
-                                    borderRadius: 4,
-                                    padding: "3px 9px",
-                                    letterSpacing: "0.15em",
-                                }}
-                            >
-                                [VERIFY ↗]
-                            </a>
-                        </div>
-                    </motion.div>
-                ))}
-            </div>
-        </div>
+        </Motion.div>
     );
 }
 
@@ -884,7 +783,7 @@ export default function SkillsPage() {
                             </div>
                         </h1>
                         <p style={{ margin: "14px 0 24px", fontFamily: "'Courier New',monospace", fontSize: "clamp(11px,1.3vw,14px)", fontWeight: 600, color: muted, letterSpacing: "0.06em", maxWidth: 520, lineHeight: 1.75 }}>
-                            Logic Core meets Leadership OS. Every skill documented, every year counted.
+                            Logic Core meets Leadership OS. Skills, practical experience, and leadership in one place.
                         </p>
                         <ViewToggle view={view} setView={setView} isDark={isDark} />
                         <div style={{ marginTop: 24, height: 1.5, background: isDark ? "linear-gradient(90deg,#5cbdb9,#c9b8f5 45%,#fbe3e8 75%,transparent)" : "linear-gradient(90deg,#2a9e9a,#6040c0 45%,#c04070 75%,transparent)", opacity: isDark ? 0.45 : 0.6 }} />
@@ -898,7 +797,7 @@ export default function SkillsPage() {
                     {/* ── Logic Core (Tech Stack) ── */}
                     <AnimatePresence>
                         {showDev && (
-                            <motion.div
+                            <Motion.div
                                 key="dev"
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -909,14 +808,14 @@ export default function SkillsPage() {
                                 <div style={{ display: "flex", flexDirection: "column", gap: "clamp(14px,2vw,20px)" }}>
                                     {LAYERS.map((layer, i) => <LayerCard key={layer.id} layer={layer} isDark={isDark} index={i} color={isDark ? "#5cbdb9" : "#2a9e9a"} />)}
                                 </div>
-                            </motion.div>
+                            </Motion.div>
                         )}
                     </AnimatePresence>
 
                     {/* ── Leadership OS ── */}
                     <AnimatePresence>
                         {showLeader && (
-                            <motion.div
+                            <Motion.div
                                 key="leader"
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -927,7 +826,7 @@ export default function SkillsPage() {
                                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,280px),1fr))", gap: "clamp(14px,2vw,20px)" }}>
                                     {PILLARS.map((p, i) => <LeadershipPillar key={p.id} pillar={p} index={i} isDark={isDark} color={isDark ? "#c9b8f5" : "#6040c0"} />)}
                                 </div>
-                            </motion.div>
+                            </Motion.div>
                         )}
                     </AnimatePresence>
 
@@ -938,9 +837,6 @@ export default function SkillsPage() {
                             {VALUES.map((v, i) => <ValueCard key={v.value} val={v} index={i} isDark={isDark} color={isDark ? "#fbe3e8" : "#c04070"} />)}
                         </div>
                     </div>
-
-                    {/* ── Cert Vault ── */}
-                    <CertVault isDark={isDark} color={isDark ? "#fbe3e8" : "#c04070"} />
 
                     {/* ── Footer rule ── */}
                     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>

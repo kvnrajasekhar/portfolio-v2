@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
 
 const CATEGORIES = [
@@ -9,10 +9,10 @@ const CATEGORIES = [
     color: "#5cbdb9",
     position: { x: 0.22, y: 0.28 },
     skills: [
-      { name: "TypeScript", level: 0.85 },
-      { name: "JavaScript", level: 0.88 },
-      { name: "Python", level: 0.85 },
-      { name: "SQL", level: 0.85 },
+      { name: "TypeScript" },
+      { name: "JavaScript" },
+      { name: "Python" },
+      { name: "SQL" },
     ],
   },
   {
@@ -21,12 +21,12 @@ const CATEGORIES = [
     color: "#fbe3e8",
     position: { x: 0.72, y: 0.22 },
     skills: [
-      { name: "Data Structures & Algorithms", level: 0.82 },
-      { name: "System Design", level: 0.80 },
-      { name: "Scrum", level: 0.82 },
-      { name: "Code Reviews", level: 0.85 },
-      { name: "React.js", level: 0.86 },
-      { name: "React Native (Expo)", level: 0.78 },
+      { name: "Data Structures & Algorithms" },
+      { name: "System Design" },
+      { name: "Scrum" },
+      { name: "Code Reviews" },
+      { name: "React.js" },
+      { name: "React Native (Expo)" },
     ],
   },
   {
@@ -35,15 +35,15 @@ const CATEGORIES = [
     color: "#a8d8b9",
     position: { x: 0.5, y: 0.58 },
     skills: [
-      { name: "NestJS", level: 0.84 },
-      { name: "FastAPI", level: 0.82 },
-      { name: "Node.js", level: 0.88 },
-      { name: "Express.js", level: 0.86 },
-      { name: "RESTful APIs", level: 0.88 },
-      { name: "Apache Kafka", level: 0.78 },
-      { name: "BullMQ", level: 0.78 },
-      { name: "Socket.IO", level: 0.80 },
-      { name: "JWT", level: 0.85 },
+      { name: "NestJS" },
+      { name: "FastAPI" },
+      { name: "Node.js" },
+      { name: "Express.js" },
+      { name: "RESTful APIs" },
+      { name: "Apache Kafka" },
+      { name: "BullMQ" },
+      { name: "Socket.IO" },
+      { name: "JWT" },
     ],
   },
   {
@@ -52,11 +52,11 @@ const CATEGORIES = [
     color: "#f7c4a0",
     position: { x: 0.2, y: 0.72 },
     skills: [
-      { name: "PostgreSQL", level: 0.85 },
-      { name: "Oracle SQL", level: 0.80 },
-      { name: "SQL Server", level: 0.80 },
-      { name: "MongoDB", level: 0.84 },
-      { name: "Redis", level: 0.82 },
+      { name: "PostgreSQL" },
+      { name: "Oracle SQL" },
+      { name: "SQL Server" },
+      { name: "MongoDB" },
+      { name: "Redis" },
     ],
   },
   {
@@ -65,12 +65,12 @@ const CATEGORIES = [
     color: "#c9b8f5",
     position: { x: 0.78, y: 0.70 },
     skills: [
-      { name: "Pytest (pytest-asyncio)", level: 0.80 },
-      { name: "Jest", level: 0.82 },
-      { name: "Node Test Runner", level: 0.78 },
-      { name: "Docker", level: 0.80 },
-      { name: "AWS (EC2, RDS, IAM)", level: 0.75 },
-      { name: "Git/GitHub", level: 0.90 },
+      { name: "Pytest (pytest-asyncio)" },
+      { name: "Jest" },
+      { name: "Node Test Runner" },
+      { name: "Docker" },
+      { name: "AWS (EC2, RDS, IAM)" },
+      { name: "Git/GitHub" },
     ],
   },
 ];
@@ -80,7 +80,7 @@ function starPositionsForCategory(cat, w, h, seed) {
   const cy = cat.position.y * h;
   return cat.skills.map((skill, i) => {
     const angle = (i / cat.skills.length) * Math.PI * 2 + seed;
-    const radius = 55 + skill.level * 38;
+    const radius = 86;
     return {
       x: cx + Math.cos(angle) * radius,
       y: cy + Math.sin(angle) * radius,
@@ -94,7 +94,7 @@ function MobileSkillCard({ cat, index }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.08, duration: 0.45 }}
@@ -137,7 +137,7 @@ function MobileSkillCard({ cat, index }) {
                 position: "absolute", top: 2, left: 2,
               }} />
               {open && (
-                <motion.div
+                <Motion.div
                   animate={{ scale: [1, 1.9, 1], opacity: [0.6, 0, 0.6] }}
                   transition={{ repeat: Infinity, duration: 1.6 }}
                   style={{
@@ -170,13 +170,13 @@ function MobileSkillCard({ cat, index }) {
               {cat.skills.length} skills
             </span>
             {/* Chevron */}
-            <motion.div
+            <Motion.div
               animate={{ rotate: open ? 180 : 0 }}
               transition={{ duration: 0.25 }}
               style={{ color: cat.color, fontSize: 14, lineHeight: 1 }}
             >
               ▾
-            </motion.div>
+            </Motion.div>
           </div>
         </div>
       </button>
@@ -184,7 +184,7 @@ function MobileSkillCard({ cat, index }) {
       {/* Expandable skill list */}
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div
+          <Motion.div
             key="content"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
@@ -199,77 +199,33 @@ function MobileSkillCard({ cat, index }) {
               padding: "10px 18px 16px",
               background: `${cat.color}08`,
               display: "flex",
-              flexDirection: "column",
-              gap: 10,
+              flexWrap: "wrap",
+              gap: 8,
             }}>
               {cat.skills.map((skill, si) => (
-                <motion.div
+                <Motion.div
                   key={skill.name}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: si * 0.05 }}
                 >
-                  <div style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: 5,
+                  <span style={{
+                    display: "inline-flex", alignItems: "center", gap: 7,
+                    maxWidth: "100%", padding: "7px 10px", borderRadius: 8,
+                    border: `1px solid ${cat.color}44`, background: `${cat.color}0c`,
+                    color: "#ffffff", fontSize: 12,
+                    fontFamily: "'Courier New', monospace", overflowWrap: "anywhere",
                   }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                      {/* Mini star dot */}
-                      <div style={{
-                        width: 5, height: 5, borderRadius: "50%",
-                        background: cat.color,
-                        boxShadow: `0 0 5px ${cat.color}`,
-                        flexShrink: 0,
-                      }} />
-                      <span style={{
-                        color: "#ffffff",
-                        fontSize: 12,
-                        fontFamily: "'Courier New', monospace",
-                        letterSpacing: "0.03em",
-                      }}>
-                        {skill.name}
-                      </span>
-                    </div>
-                    <span style={{
-                      color: cat.color,
-                      fontSize: 11,
-                      fontFamily: "'Courier New', monospace",
-                      fontWeight: 700,
-                      flexShrink: 0,
-                      marginLeft: 8,
-                    }}>
-                      {Math.round(skill.level * 100)}%
-                    </span>
-                  </div>
-
-                  {/* Progress bar */}
-                  <div style={{
-                    height: 3,
-                    background: "#ffffff12",
-                    borderRadius: 2,
-                    overflow: "hidden",
-                  }}>
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${skill.level * 100}%` }}
-                      transition={{ duration: 0.6, delay: si * 0.06, ease: "easeOut" }}
-                      style={{
-                        height: "100%",
-                        background: `linear-gradient(90deg, ${cat.color}88, ${cat.color})`,
-                        borderRadius: 2,
-                        boxShadow: `0 0 6px ${cat.color}88`,
-                      }}
-                    />
-                  </div>
-                </motion.div>
+                    <span aria-hidden="true" style={{ color: cat.color }}>✦</span>
+                    {skill.name}
+                  </span>
+                </Motion.div>
               ))}
             </div>
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </Motion.div>
   );
 }
 
@@ -396,7 +352,7 @@ function DesktopConstellation() {
         stars.forEach((star) => {
           const isStarHov = hoveredStar?.name === star.skill.name;
           const starPulse = 1 + 0.15 * Math.sin(t * 2 + star.x * 0.05);
-          const r = (3 + star.skill.level * 5) * (isStarHov ? 1.6 : 1) * (isHov ? 1.2 : 0.9) * starPulse;
+          const r = 7 * (isStarHov ? 1.6 : 1) * (isHov ? 1.2 : 0.9) * starPulse;
 
           ctx.save();
           ctx.shadowBlur = isHov ? 16 : 8;
@@ -421,7 +377,7 @@ function DesktopConstellation() {
 
             const arcR = r + 5;
             ctx.beginPath();
-            ctx.arc(star.x, star.y, arcR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * star.skill.level);
+            ctx.arc(star.x, star.y, arcR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2);
             ctx.strokeStyle = cat.color;
             ctx.lineWidth = 1.5;
             ctx.stroke();
@@ -459,7 +415,7 @@ function DesktopConstellation() {
             x: e.clientX,
             y: e.clientY,
             name: star.skill.name,
-            level: star.skill.level,
+            category: cat.label,
             color: cat.color
           };
         }
@@ -477,7 +433,7 @@ function DesktopConstellation() {
     setTooltip(tip);
   };
 
-  
+
   return (
     <div style={{ width: "100%", flex: 1, minHeight: 580, position: "relative" }}>
       <canvas
@@ -489,7 +445,7 @@ function DesktopConstellation() {
       {createPortal(
         <AnimatePresence>
           {tooltip && (
-            <motion.div
+            <Motion.div
               key={tooltip.name}
               initial={{ opacity: 0, scale: 0.9, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -521,40 +477,10 @@ function DesktopConstellation() {
                 {tooltip.name.toUpperCase()}
               </div>
 
-              {/* Progress Section */}
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <div style={{
-                  flex: 1,
-                  height: "6px",
-                  background: "rgba(255,255,255,0.1)",
-                  borderRadius: "3px",
-                  overflow: "hidden"
-                }}>
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${tooltip.level * 100}%` }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                    style={{
-                      height: "100%",
-                      background: tooltip.color,
-                      borderRadius: "3px",
-                      // Fixed Shadow Logic:
-                      boxShadow: `0 0 10px ${tooltip.color}`
-                    }}
-                  />
-                </div>
-
-                {/* Percentage Text */}
-                <span style={{
-                  color: "#fff",
-                  fontSize: "12px",
-                  fontFamily: "'Courier New', monospace",
-                  fontWeight: "bold"
-                }}>
-                  {Math.round(tooltip.level * 100)}%
-                </span>
+              <div style={{ color: "#cbd5e1", fontSize: 12, fontFamily: "'Courier New', monospace" }}>
+                {tooltip.category}
               </div>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>,
         document.body
@@ -592,7 +518,7 @@ export default function SkillConstellation() {
     >
 
       {/* Header */}
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
@@ -618,7 +544,7 @@ export default function SkillConstellation() {
         <p style={{ color: "#ffffff44", fontSize: 13, marginTop: 10, letterSpacing: "0.15em" }}>
           {isMobile ? "Tap a category to expand" : "Hover over a cluster to explore — each star is a skill"}
         </p>
-      </motion.div>
+      </Motion.div>
 
       {/* Conditional layout */}
       {isMobile ? (
@@ -640,7 +566,7 @@ export default function SkillConstellation() {
       )}
 
       {/* Legend */}
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.6 }}
@@ -662,7 +588,7 @@ export default function SkillConstellation() {
             </span>
           </div>
         ))}
-      </motion.div>
+      </Motion.div>
     </section>
   );
 }

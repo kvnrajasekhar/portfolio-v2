@@ -3,6 +3,7 @@ import { motion as Motion, useReducedMotion } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
 import { PILLARS, HERO_TIMING, getHeroFrame } from './heroTimeline';
 import './identity.css';
+import HeroLoader from './HeroLoader';
 
 const IdentityCanvas = lazy(() => import('./IdentityCanvas'));
 class SceneBoundary extends Component {
@@ -19,7 +20,10 @@ export default function HeroSection() {
   const { theme } = useTheme();
   const reduced = useReducedMotion();
   const [mode, setMode] = useState(() => introSeen() || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'settled' : 'intro');
+  const [loading, setLoading] = useState(() => !introSeen() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const finishLoading = useCallback(() => setLoading(false), []);
   const [ready, setReady] = useState(false);
+  const markReady = useCallback(() => setReady(true), []);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState(null);
   const [active, setActive] = useState(null);
@@ -41,18 +45,18 @@ export default function HeroSection() {
     }
   }, [reduced, settle]);
   useEffect(() => {
-    if (mode === 'settled' || ready) return;
+    if (!loading || ready || failed) return;
     let timer;
     const watch = () => {
       clearTimeout(timer);
-      if (!document.hidden) timer = setTimeout(fail, 30000);
+      if (!document.hidden) timer = setTimeout(fail, 8000);
     };
     watch();
     document.addEventListener('visibilitychange', watch);
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', watch); };
-  }, [ready, mode, fail]);
+  }, [ready, loading, failed, fail]);
   useEffect(() => {
-    if (!ready || mode === 'settled') return;
+    if (loading || !ready || mode === 'settled') return;
     let frame; let previous;
     const tick = (now) => {
       const delta = previous === undefined ? 0 : (now - previous) / 1000;
@@ -80,7 +84,7 @@ export default function HeroSection() {
     const visibility = () => { previous = undefined; };
     document.addEventListener('visibilitychange', visibility);
     return () => { cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', visibility); };
-  }, [mode, ready, settle]);
+  }, [mode, ready, loading, settle]);
   useEffect(() => {
     const scroll = () => { if (window.scrollY > 80 && modeRef.current !== 'settled') settle(); };
     window.addEventListener('scroll', scroll, { passive: true });
@@ -109,12 +113,13 @@ export default function HeroSection() {
         timeline.current.pointer = [(x - .5) * 2, ((event.clientY - box.top) / box.height - .5) * 2];
         root.current.style.setProperty('--polish-x', `${x * 100}%`);
       }} onPointerLeave={() => { timeline.current.pointer = [0, 0]; }}>
+      {loading && <HeroLoader ready={ready || failed} theme={theme} onComplete={finishLoading} />}
       <div className="identity-grain" aria-hidden="true" />
       <div className="identity-stage">
-        {(mode !== 'settled' || ready) && !failed && <div className="identity-canvas" aria-hidden="true">
+        {(loading || mode !== 'settled' || ready) && !failed && <div className="identity-canvas" aria-hidden="true">
           <SceneBoundary onFailure={fail}><Suspense fallback={null}>
             <IdentityCanvas timeline={timeline} isDark={theme === 'dark'} active={active}
-              held={held} running={mode !== 'settled'} onReady={() => setReady(true)} onFailure={fail} onSelect={select}
+              held={held} running={mode !== 'settled'} onReady={markReady} onFailure={fail} onSelect={select}
               onHover={(index) => setActive(index ?? selected)} />
           </Suspense></SceneBoundary>
         </div>}

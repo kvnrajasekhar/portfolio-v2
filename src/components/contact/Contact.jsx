@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { motion, useInView, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { motion as Motion, useInView, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 import AtomicTransition from "../transition/AtomicTransition";
 
@@ -13,10 +13,10 @@ function hexRgb(hex) {
 
 // ─── GROWTH LOG DATA ──────────────────────────────────────────────────────────
 const GROWTH_LOG = [
-    { skill: "Inclusive Leadership", context: "practiced over time", status: "evolving", pct: 72, color: "#5cbdb9" },
-    { skill: "Product Ownership", context: "actively applied", status: "in_progress", pct: 62, color: "#c9b8f5" },
-    { skill: "Clean Architecture", context: "learned + implemented", status: "applied", pct: 65, color: "#a8d8b9" },
-    { skill: "Scalable System Design", context: "deep concept exploration", status: "exploring", pct: 55, color: "#f7c4a0" },
+    { skill: "Inclusive Leadership", context: "practiced over time", status: "evolving", color: "#5cbdb9" },
+    { skill: "Product Ownership", context: "actively applied", status: "in_progress", color: "#c9b8f5" },
+    { skill: "Clean Architecture", context: "learned + implemented", status: "applied", color: "#a8d8b9" },
+    { skill: "Scalable System Design", context: "deep concept exploration", status: "exploring", color: "#f7c4a0" },
 ];
 
 const STATUS_STYLE = {
@@ -59,7 +59,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
         show: { opacity: 1, y: 0, x: 0 },
     };
     return (
-        <motion.div
+        <Motion.div
             ref={ref}
             variants={variants}
             initial="hidden"
@@ -68,7 +68,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
             className={className}
         >
             {children}
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -152,7 +152,7 @@ function HeroSection({ isDark }) {
                     >
                         <span>&gt;</span>
                         <span>{typed}</span>
-                        <motion.span
+                        <Motion.span
                             animate={{ opacity: [1, 0] }}
                             transition={{ repeat: Infinity, duration: 0.7 }}
                             style={{ display: "inline-block", width: 8, height: "1em", background: teal, verticalAlign: "middle" }}
@@ -213,7 +213,7 @@ function HeroSection({ isDark }) {
                         style={{ fontFamily: "'Courier New', monospace", fontSize: 11 }}
                     >
                         <div className="relative w-2 h-2">
-                            <motion.div
+                            <Motion.div
                                 animate={{ scale: [1, 2.2, 1], opacity: [0.8, 0, 0.8] }}
                                 transition={{ repeat: Infinity, duration: 1.8 }}
                                 style={{ position: "absolute", inset: 0, borderRadius: "50%", background: teal }}
@@ -284,7 +284,7 @@ function AlignmentSection({ isDark }) {
                     <Reveal direction="right">
                         <div className="flex flex-col gap-4 justify-center h-full">
                             {traits.map((t, i) => (
-                                <motion.div
+                                <Motion.div
                                     key={t}
                                     initial={{ opacity: 0, x: 20 }}
                                     whileInView={{ opacity: 1, x: 0 }}
@@ -333,7 +333,7 @@ function AlignmentSection({ isDark }) {
                                             boxShadow: `0 0 8px ${teal}`,
                                         }}
                                     />
-                                </motion.div>
+                                </Motion.div>
                             ))}
                         </div>
                     </Reveal>
@@ -433,41 +433,7 @@ function GrowthLogSection({ isDark }) {
                                         {item.status}
                                     </span>
 
-                                    {/* Progress bar — spans full width */}
-                                    <div style={{ gridColumn: "1 / -1" }}>
-                                        <div
-                                            style={{
-                                                height: 3,
-                                                background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)",
-                                                borderRadius: 2,
-                                                overflow: "hidden",
-                                            }}
-                                        >
-                                            <motion.div
-                                                initial={{ width: 0 }}
-                                                whileInView={{ width: `${item.pct}%` }}
-                                                viewport={{ once: true }}
-                                                transition={{ duration: 1.1, delay: i * 0.1, ease: "easeOut" }}
-                                                style={{
-                                                    height: "100%",
-                                                    background: `linear-gradient(90deg, ${item.color}77, ${item.color})`,
-                                                    borderRadius: 2,
-                                                    boxShadow: `0 0 6px ${item.color}88`,
-                                                }}
-                                            />
-                                        </div>
-                                        <div
-                                            style={{
-                                                fontFamily: "'Courier New', monospace",
-                                                fontSize: 9,
-                                                color: muted,
-                                                marginTop: 4,
-                                                letterSpacing: "0.12em",
-                                            }}
-                                        >
-                                            {item.pct}% committed
-                                        </div>
-                                    </div>
+
                                 </div>
 
                                 {/* Separator */}
@@ -552,7 +518,7 @@ function HandshakeSection({ isDark }) {
                 {/* THE BIG BUTTON */}
                 <Reveal delay={0.16}>
                     <div className="flex flex-col items-center gap-5 w-full">
-                        <motion.button
+                        <Motion.button
                             onClick={handleClick}
                             whileHover={{ scale: 1.025 }}
                             whileTap={{ scale: 0.975 }}
@@ -585,7 +551,7 @@ function HandshakeSection({ isDark }) {
                         >
                             {/* Animated ring */}
                             {state === "ready" && (
-                                <motion.div
+                                <Motion.div
                                     initial={{ scale: 0.8, opacity: 0.8 }}
                                     animate={{ scale: 1.12, opacity: 0 }}
                                     transition={{ duration: 0.7 }}
@@ -639,7 +605,7 @@ function HandshakeSection({ isDark }) {
                             >
                                 kanagalavnrajasekhar@gmail.com
                             </span>
-                        </motion.button>
+                        </Motion.button>
 
                         {/* Gmail fallback */}
                         <a
@@ -712,7 +678,7 @@ function UptimeSection({ isDark }) {
                         <div style={{ display: "flex", gap: 3, alignItems: "flex-end" }}>
                             {hours.map(h => (
                                 <div key={h} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-                                    <motion.div
+                                    <Motion.div
                                         initial={{ height: 0 }}
                                         whileInView={{ height: isActive(h) ? 48 : 16 }}
                                         viewport={{ once: true }}

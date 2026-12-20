@@ -1,114 +1,11 @@
-import { useRef, useState, useEffect, useCallback } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion as Motion, useInView, AnimatePresence } from "framer-motion";
+import { FaMapMarkerAlt, FaGlobe, FaEnvelope, FaPhoneAlt, FaLinkedin, FaGithub } from "react-icons/fa";
 import { useTheme } from "../../context/ThemeContext";
 import AtomicTransition from "../transition/AtomicTransition";
 
 // ─── RESUME DATA ──────────────────────────────────────────────────────────────
-const RESUME_JSON = {
-  meta: { version: "2025.1", generated: new Date().toISOString(), format: "SDE_SPEC_SHEET" },
-  identity: {
-    name: "K.V.N.Rajasekhar",
-    phone: "+91 63004 13643",
-    location: "Hyderabad, India",
-    email: "kanagalavnrajasekhar@gmail.com",
-    linkedin: "linkedin.com/in/kvnrs23",
-    github: "github.com/kvnrajasekhar",
-  },
-  summary:
-    "Software Engineer with enterprise experience at Cognizant, contributing to financial data synchronization, and Node.js backend development for a financial application. Experienced in working with senior engineers, DBAs, BAs, and QA to improve Oracle SQL performance, support schema updates, and help deliver backend API changes for client-facingsystems. Proficient in MERN stack (MongoDB, Express.js, React, Node.js) with hands-on experience in RESTful APIdesign, middleware architecture, and modern web technologies.",
-  skills: {
-    "programming": ["JavaScript (ES6+)", "Java", "Python"],
-    "Web & Backend": ["HTML5", "CSS3", "Node.js", "Express.js", "RESTful API design", "JWT authentication", "OAuth 2.0"],
-    "Frameworks & Libraries": ["React.js", "Spring Boot", "Tailwind CSS", "Framer Motion"],
-    "Databases & Data": ["SQL", "SQL Server", "MongoDB", "Mongoose (schema design, indexing)"],
-    "tools & devops": ["Git/GitHub", "Docker", "Vercel", "Render", "AWS (in progress)"],
-    "testing & quality": ["Postman", "JUnit"],
-    // "DSA & Problem Solving": ["Arrays", "Strings", "Hashing", "Linked List", "Trees", "Graphs", "Recursion", "230+ LeetCode & GeeksforGeeks-style problems solved", "daily DSA practice"],
-    "soft skills": ["Cross-functional Collaboration", "Problem-solving", "Adaptability", "Technical Communication"],
-  },
-  experience: [
-    {
-      id: "cognizant_swe",
-      role: "Software Engineer Trainee",
-      company: "Cognizant Technology Solutions",
-      period: "Sep 2025 – Present",
-      location: "Hyderabad, India",
-      stack: ["SQL", "Oracle SQL Developer", "Scrum"],
-      bullets: [
-        { text: "Partnered with senior engineers on a data synchronization and staging layer that transformed and streamed financial datasets from backend systems to BI platforms.", metric: "data synchronization", metricType: "tool" },
-        { text: "Improved Oracle SQL query performance with the database team to enhance dashboard speed and data accuracy for client-facing reporting.", metric: "Oracle SQL optimization", metricType: "tool" },
-        { text: "Coordinated with Business Analysts and QA in Scrum ceremonies to debug data discrepancies, deploy schema updates, and keep reporting flows stable.", metric: "Scrum ceremonies", metricType: "performance" },
-        { text: "Supported backend development of a new Node.js API version for a financial application, contributing to service logic and integration updates.", metric: "Node.js API", metricType: "delivery" },
-        { text: "Worked with senior engineers and QA to troubleshoot issues, validate functionality, and align backend delivery with business requirements.", metric: "cross-functional delivery", metricType: "reliability" },
-      ],
-    },
-    {
-      id: "cognizant_pat",
-      role: "Programmer Analyst Trainee",
-      company: "Cognizant Technology Solutions",
-      period: "Feb 2025 – Aug 2025",
-      location: "Chennai, India",
-      stack: ["Spring Boot", "Java", "JPA", "PostgreSQL", "JWT", "Docker", "Render"],
-      bullets: [
-        { text: "Built a production-ready Food Ordering Management Platform using SpringBoot, JPA, and PostgreSQL following a 3-tier architecture (presentation, business logic, data access).", metric: "3-tier architecture", metricType: "delivery" },
-        { text: "Developed 15+ RESTful APIs with JWT authentication, role-based access control, and security measures (input validation, CORS configuration).", metric: "15+ RESTful APIs", metricType: "scale" },
-        { text: "Containerized the application using Docker and deployed it on Render Cloud with environment-based configuration management, gaining hands-on exposure to deployment workflows.", metric: "Docker containerized", metricType: "devops" },
-        { text: "Completed training in enterprise Java development, JUnit testing fundamentals, Agile/Scrum, and deployment workflows, earning conversion to full-time based on performance.", metric: "training and conversion", metricType: "achievement" },
-      ],
-    },
-  ],
-  projects: [
-    {
-      id: "qotes",
-      name: "Qotes",
-      subtitle: "Quote Sharing Social Media App",
-      stack: ["Node.js", "Express.js", "MongoDB", "Redis", "Kafka", "JWT", "RESTful APIs", "winston logger"],
-      bullets: [
-        "Developing the backend for Qotes, a quote-sharing social media application, using Node.js and Express.js to support JWT authentication, quote CRUD, user profiles, likes, shares, comments, and feed generation for concurrent users.",
-        "Designed MongoDB schemas with Mongoose, including virtual properties, pre-save hooks for password hashing, and population for nested references; optimized queries with indexes and aggregation pipelines to support feed generation.",
-        "Integrated Apache Kafka for event-driven background processing and Redis for caching to improve backend responsiveness and scalability.",
-        "Built a modular middleware layer with auth guards, error handling, request validation, and rate limiting; defined API contracts and validated responses using Postman for core business logic.",
-      ],
-    },
-    {
-      id: "quickfix",
-      name: "QuickFix",
-      subtitle: "Multilingual Service Platform",
-      stack: ["React.js", "Tailwind CSS", "Material-UI", "Framer Motion", "i18next", "Vercel"],
-      bullets: [
-        "Built a multilingual React.js app using Hooks and Context API for state management, with real-time language switching (English, Telugu, Hindi) through i18next.",
-        "Designed responsive, accessible UI using Tailwind CSS and Material-UI, with Framer Motion for smooth transitions and micro-interactions, tested across 5+ device sizes.",
-        "Architected Context-based state management for user preferences (language), authentication, and service-booking flow, with custom hooks (useLanguage, useAuth) to reduce prop drilling.",
-        "Managed component lifecycle via useEffect for data fetching, event listeners, and side effects; deployed to Vercel with environment-based config, and optimized builds using code splitting.",
-      ],
-    },
-  ],
-  education: [
-    {
-      degree: "B.Tech in Computer Science & Engineering (IoT)",
-      institution: "R.V.R. & J.C. College of Engineering, Guntur",
-      gpa: "9.22 / 10.0",
-      period: "2021 – 2025",
-    },
-  ],
-  certifications: [
-    { name: "AWS Certified Developer Associate", issuer: "AWS", status: "In Progress", year: "2026" },
-    { name: "The Complete Web Development Bootcamp", issuer: "Udemy", status: "Completed", year: "2024" },
-    { name: "API Fundamentals Student Expert", issuer: "Postman", status: "Completed", year: "2024" },
-    // { name: "Introduction to DevOps", issuer: "IBM / Coursera", status: "Completed", year: "2024" },
-    // { name: "Git for Beginners", issuer: "KodeKloud", status: "Completed", year: "2024" },
-  ],
-  leadership: [
-    { role: "Co-Organizer", org: "Google Developer Groups (GDG)", frame: "Ecosystem Orchestration", desc: "Bridging global Google technologies and local developer talent through structured knowledge-sharing frameworks and stakeholder management." },
-    { role: "President", org: "Codex Student Technical Club", frame: "Strategic Management", desc: "Transitioned club from interest group to professional incubator. Fostered peer-mentorship culture and industry-aligned skill development." },
-    { role: "Best Cadet 2024", org: "1(A) ENGR COY NCC, Guntur Group", frame: "Operational Discipline", desc: "Andhra Pradesh & Telangana Directorate. Demonstrated leadership, physical endurance, and structured accountability frameworks." },
-  ],
-  achievements: [
-    { title: "Hacksday National Hackathon Finalist", detail: "Top 15 from 1,400+ teams · 48-hour · SMVEC Pondicherry" },
-    { title: "Hackmela Hackathon — 2nd Place", detail: "24-hour challenge · KITS College of Engineering" },
-    { title: "Rank 3, CodeByte Programming Contest", detail: "R.V.R. & J.C. College of Engineering" },
-  ],
-};
+import { RESUME_DATA as RESUME_JSON } from "./resumeData";
 
 // ─── METRIC TYPE COLORS ───────────────────────────────────────────────────────
 const METRIC_COLORS = {
@@ -126,7 +23,7 @@ function Reveal({ children, delay = 0, className = "" }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-50px" });
   return (
-    <motion.div
+    <Motion.div
       ref={ref}
       initial={{ opacity: 0, y: 22 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -134,7 +31,7 @@ function Reveal({ children, delay = 0, className = "" }) {
       className={className}
     >
       {children}
-    </motion.div>
+    </Motion.div>
   );
 }
 
@@ -143,7 +40,7 @@ function SectionSlide({ label, index, isDark }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   return (
-    <motion.div
+    <Motion.div
       ref={ref}
       initial={{ opacity: 0, x: -32 }}
       animate={inView ? { opacity: 1, x: 0 } : {}}
@@ -178,7 +75,7 @@ function SectionSlide({ label, index, isDark }) {
         {label}
       </span>
       <div style={{ width: 20, height: 1, background: teal, opacity: 0.6 }} />
-    </motion.div>
+    </Motion.div>
   );
 }
 
@@ -228,7 +125,7 @@ function ImpactBullet({ bullet, showMetrics, isDark }) {
       <span>
         {parts.map((part, i) =>
           showMetrics && bullet.metric && part.toLowerCase() === bullet.metric.toLowerCase() ? (
-            <motion.span
+            <Motion.span
               key={i}
               initial={{ color: text }}
               animate={{ color }}
@@ -242,7 +139,7 @@ function ImpactBullet({ bullet, showMetrics, isDark }) {
               }}
             >
               {part}
-            </motion.span>
+            </Motion.span>
           ) : (
             <span key={i}>{part}</span>
           )
@@ -379,6 +276,15 @@ function ProjectBlock({ project, isDark }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
           {project.stack.map(s => <StackChip key={s} name={s} isDark={isDark} />)}
         </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
+          {project.links.map(link => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+              className="focus-visible:outline-2 focus-visible:outline-offset-4"
+              style={{ color: teal, fontSize: 12, overflowWrap: "anywhere" }}>
+              {link.label}
+            </a>
+          ))}
+        </div>
         <ul style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 6 }}>
           {project.bullets.map((b, i) => (
             <li key={i} style={{
@@ -403,78 +309,27 @@ function ProjectBlock({ project, isDark }) {
 
 // ─── DOWNLOAD BUTTON ─────────────────────────────────────────────────────────
 function DownloadButton({ isDark, floating = false }) {
-  const [phase, setPhase] = useState("idle"); // idle | generating | done
   const teal = isDark ? "#5cbdb9" : "#2a9e9a";
-
-  const downloadPDF = () => {
-    if (phase !== "idle") return;
-    setPhase("generating");
-
-    // Create download link for PDF file
-    const link = document.createElement('a');
-    link.href = '/Rajasekhar_Software_Engineer.pdf';
-    link.download = 'Rajasekhar_Software_Engineer.pdf';
-    link.style.display = 'none';
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    // Simulate generation time for UX
-    setTimeout(() => {
-      setPhase("done");
-      setTimeout(() => setPhase("idle"), 2000);
-    }, 800);
-  };
-
-  const handleClick = downloadPDF;
-
-  const label =
-    phase === "idle" ? "[ EXPORT_AS_PDF ]" :
-      phase === "generating" ? "[ Generating... ]" :
-        "[ Download Ready ✓ ]";
-
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: floating ? "center" : "flex-start", gap: 6 }}>
-      <motion.button
-        onClick={handleClick}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.97 }}
-        style={{
-          fontFamily: "'Courier New', monospace",
-          fontSize: floating ? 11 : "clamp(11px,1.2vw,13px)",
-          fontWeight: 800,
-          letterSpacing: "0.18em",
-          color: phase === "done" ? (isDark ? "#000" : "#fff") : teal,
-          background: phase === "done" ? teal : "transparent",
-          border: `1.5px solid ${teal}`,
-          borderRadius: 6,
-          padding: floating ? "8px 14px" : "clamp(10px,1.5vw,14px) clamp(16px,2vw,24px)",
-          cursor: phase === "idle" ? "pointer" : "default",
-          transition: "all 0.25s ease",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {label}
-      </motion.button>
-      {/* Progress bar */}
-      {phase === "generating" && (
-        <div style={{
-          width: "100%",
-          height: 2,
-          background: isDark ? "rgba(255,255,255,0.08)" : "rgba(10,18,18,0.08)",
-          borderRadius: 1,
-          overflow: "hidden",
-        }}>
-          <motion.div
-            initial={{ width: "0%" }}
-            animate={{ width: "100%" }}
-            transition={{ duration: 1, ease: "easeInOut" }}
-            style={{ height: "100%", background: teal, borderRadius: 1 }}
-          />
-        </div>
-      )}
-    </div>
+    <Motion.a
+      href="/Rajasekhar_Software_Engineer_1.pdf"
+      download="Rajasekhar_Software_Engineer_1.pdf"
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.97 }}
+      className="inline-flex max-w-full items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-4"
+      style={{
+        fontFamily: "'Courier New', monospace",
+        fontSize: floating ? 11 : "clamp(11px,1.2vw,13px)",
+        fontWeight: 800,
+        color: teal,
+        border: `1.5px solid ${teal}`,
+        borderRadius: 6,
+        padding: "10px 16px",
+        textDecoration: "none",
+      }}
+    >
+      Download resume (PDF)
+    </Motion.a>
   );
 }
 
@@ -572,7 +427,8 @@ export default function ResumePage() {
               {/* Name */}
               <h1 style={{
                 fontFamily: "'Courier New', monospace",
-                fontSize: "clamp(32px,6vw,64px)",
+                fontSize: "clamp(28px,6vw,64px)",
+                overflowWrap: "anywhere",
                 fontWeight: 900,
                 letterSpacing: "-0.03em",
                 lineHeight: 1.05,
@@ -589,7 +445,7 @@ export default function ResumePage() {
                 letterSpacing: "0.08em",
                 margin: "0 0 20px",
               }}>
-                Full-Stack Software Engineer · Cognizant Technology Solutions
+                {R.identity.role} · Cognizant Technology Solutions
               </p>
 
               {/* Contact row */}
@@ -602,13 +458,17 @@ export default function ResumePage() {
                 color: muted,
               }}>
                 {[
-                  { label: "mail", val: R.identity.email },
-                  { label: "tel", val: R.identity.phone },
-                  { label: "li", val: R.identity.linkedin },
-                  { label: "gh", val: R.identity.github },
-                ].map(c => (
-                  <span key={c.label}>
-                    <span style={{ color: teal, fontWeight: 800 }}>{c.label}://</span>{c.val}
+                  { label: "Location", val: R.identity.location, icon: FaMapMarkerAlt },
+                  { label: "Website", val: R.identity.portfolio, icon: FaGlobe },
+                  { label: "Email", val: R.identity.email, icon: FaEnvelope },
+                  { label: "Telephone", val: R.identity.phone, icon: FaPhoneAlt },
+                  { label: "LinkedIn", val: R.identity.linkedin, icon: FaLinkedin },
+                  { label: "GitHub", val: R.identity.github, icon: FaGithub },
+                ].map(contact => (
+                  <span key={contact.label} style={{ display: "inline-flex", alignItems: "center", gap: 8, maxWidth: "100%", minWidth: 0 }}>
+                    <contact.icon size={13} style={{ color: teal, flexShrink: 0 }} aria-hidden="true" />
+                    <span className="sr-only">{contact.label}: </span>
+                    <span style={{ overflowWrap: "anywhere", minWidth: 0 }}>{contact.val}</span>
                   </span>
                 ))}
               </div>
@@ -662,7 +522,7 @@ export default function ResumePage() {
           {/* ── MACHINE VIEW ── */}
           <AnimatePresence mode="wait">
             {viewMode === "machine" ? (
-              <motion.div key="machine" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
+              <Motion.div key="machine" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
                 <Reveal>
                   <div style={{ marginBottom: 16 }}>
                     <span style={{ fontFamily: "'Courier New', monospace", fontSize: 9, color: muted, letterSpacing: "0.25em", textTransform: "uppercase" }}>
@@ -671,31 +531,15 @@ export default function ResumePage() {
                   </div>
                   <JsonView isDark={isDark} />
                 </Reveal>
-              </motion.div>
+              </Motion.div>
 
             ) : (
 
               /* ── HUMAN VIEW ── */
-              <motion.div key="human" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-
-                {/* ── SUMMARY ── */}
-                <SectionSlide label="Professional Summary" index={1} isDark={isDark} />
-                <Reveal className="mb-12">
-                  <p style={{
-                    fontFamily: "'Courier New', monospace",
-                    fontSize: "clamp(12px,1.35vw,14px)",
-                    color: bodyC,
-                    lineHeight: 1.85,
-                    maxWidth: 760,
-                    borderLeft: `2px solid ${teal}44`,
-                    paddingLeft: "clamp(14px,2vw,22px)",
-                  }}>
-                    {R.summary}
-                  </p>
-                </Reveal>
+              <Motion.div key="human" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
 
                 {/* ── SKILLS ── */}
-                <SectionSlide label="Technical Skills" index={2} isDark={isDark} />
+                <SectionSlide label="Technical Skills" index={1} isDark={isDark} />
                 <Reveal className="mb-12">
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {Object.entries(R.skills).map(([cat, items]) => (
@@ -722,19 +566,19 @@ export default function ResumePage() {
                 </Reveal>
 
                 {/* ── EXPERIENCE ── */}
-                <SectionSlide label="Professional Experience" index={3} isDark={isDark} />
+                <SectionSlide label="Professional Experience" index={2} isDark={isDark} />
                 <div className="mb-12">
                   {R.experience.map(job => <ExperienceBlock key={job.id} job={job} isDark={isDark} />)}
                 </div>
 
                 {/* ── PROJECTS ── */}
-                <SectionSlide label="Personal Projects" index={4} isDark={isDark} />
+                <SectionSlide label="Personal Projects" index={3} isDark={isDark} />
                 <div className="mb-12">
                   {R.projects.map(p => <ProjectBlock key={p.id} project={p} isDark={isDark} />)}
                 </div>
 
                 {/* ── EDUCATION ── */}
-                <SectionSlide label="Education" index={5} isDark={isDark} />
+                <SectionSlide label="Education" index={4} isDark={isDark} />
                 <Reveal className="mb-12">
                   {R.education.map((e, i) => (
                     <div key={i} style={{
@@ -756,7 +600,7 @@ export default function ResumePage() {
                 </Reveal>
 
                 {/* ── CERTIFICATIONS ── */}
-                <SectionSlide label="Certifications" index={6} isDark={isDark} />
+                <SectionSlide label="Certifications" index={5} isDark={isDark} />
                 <Reveal className="mb-12">
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {R.certifications.map((c, i) => (
@@ -776,7 +620,7 @@ export default function ResumePage() {
                             {c.name}
                           </span>
                           <span style={{ fontFamily: "'Courier New', monospace", fontSize: 10, color: muted, marginLeft: 10 }}>
-                            {c.issuer} · {c.year}
+                            {c.issuer}{c.year && ` · ${c.year}`}
                           </span>
                         </div>
                         <span style={{
@@ -799,7 +643,7 @@ export default function ResumePage() {
                 </Reveal>
 
                 {/* ── LEADERSHIP & DISCIPLINE ── */}
-                <SectionSlide label="Leadership · Discipline" index={7} isDark={isDark} />
+                <SectionSlide label="Leadership · Discipline" index={6} isDark={isDark} />
                 <Reveal className="mb-12">
                   <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                     {R.leadership.map((l, i) => (
@@ -830,7 +674,7 @@ export default function ResumePage() {
                             {l.frame}
                           </span>
                         </div>
-                        <div style={{ flex: 1, minWidth: 200 }}>
+                        <div style={{ flex: "1 1 200px", minWidth: 0 }}>
                           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "baseline", marginBottom: 4 }}>
                             <span style={{ fontFamily: "'Courier New', monospace", fontSize: "clamp(12px,1.4vw,14px)", fontWeight: 900, color: text }}>{l.role}</span>
                             <span style={{ fontFamily: "'Courier New', monospace", fontSize: "clamp(11px,1.2vw,13px)", fontWeight: 700, color: teal }}>{l.org}</span>
@@ -845,7 +689,7 @@ export default function ResumePage() {
                 </Reveal>
 
                 {/* ── ACHIEVEMENTS ── */}
-                <SectionSlide label="Achievements" index={8} isDark={isDark} />
+                <SectionSlide label="Achievements" index={7} isDark={isDark} />
                 <Reveal className="mb-16">
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {R.achievements.map((a, i) => (
@@ -875,12 +719,12 @@ export default function ResumePage() {
                     </span>
                     <DownloadButton isDark={isDark} />
                     <span style={{ fontFamily: "'Courier New', monospace", fontSize: 9, color: muted, letterSpacing: "0.15em" }}>
-                      Rajasekhar · Resume v2025.1 · {new Date().toLocaleDateString("en-IN", { month: "short", year: "numeric" })}
+                      Rajasekhar · Resume · {new Date().toLocaleDateString("en-IN", { month: "short", year: "numeric" })}
                     </span>
                   </div>
                 </Reveal>
 
-              </motion.div>
+              </Motion.div>
             )}
           </AnimatePresence>
         </div>
